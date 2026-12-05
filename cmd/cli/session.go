@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -16,6 +17,11 @@ const (
 	sessionFileName = "session.json"
 	sessionDirPerm  = 0o700
 	sessionFilePerm = 0o600
+
+	// envConfigDir задаёт каталог сеанса. Собственная переменная нужна потому, что os.UserConfigDir
+	// на Windows читает %AppData% и не знает про XDG_CONFIG_HOME: только так способ задать каталог
+	// работает одинаково во всех ОС — им же изолируют свой сеанс тесты.
+	envConfigDir = "HELPER_CONFIG_DIR"
 
 	// tokenSkew — запас на расхождение часов клиента и сервиса: тот же порядок, что clockSkew на сервисе
 	// (internal/auth/tokens.go:30), чтобы не отправить заведомо просроченный токен.
@@ -42,15 +48,35 @@ func (s session) accessExpired(now time.Time) bool {
 }
 
 // sessionStore читает, пишет и удаляет файл сеанса. Каталог задаётся переменной окружения каталога
-// конфигурации — тем же способом его изолируют тесты.
+// сеанса либо каталогом конфигурации пользователя — тем же способом его изолируют тесты.
 type sessionStore struct{}
 
-// dir — каталог сеанса. Операции хранилища держатся методами одного типа: у вызова есть явный
-// владелец sessionFiles, а каталог для пустого типа выбирает только переменную окружения.
-func (sessionStore) dir() (string, error) { //nolint:methodtofunc // хранилище намеренно единое.
+// configRoot возвращает корень каталога конфигурации: переменная задаёт его явно в любой ОС, иначе
+// берётся каталог конфигурации пользователя по правилам системы. Относительный путь отвергается: иначе
+// сеанс зависел бы от текущего каталога запуска, а найти его нужно из любого.
+func configRoot() (string, error) {
+	if value := strings.TrimSpace(os.Getenv(envConfigDir)); value != "" {
+		if !filepath.IsAbs(value) {
+			return "", fmt.Errorf("каталог сеанса из %s обязан быть абсолютным путём, получено %q", envConfigDir, value)
+		}
+
+		return value, nil
+	}
+
 	base, err := os.UserConfigDir()
 	if err != nil {
 		return "", fmt.Errorf("не удалось определить каталог конфигурации пользователя: %w", err)
+	}
+
+	return base, nil
+}
+
+// dir — каталог сеанса. Операции хранилища держатся методами одного типа: у вызова есть явный
+// владелец sessionFiles, а каталог для пустого типа выбирает только переменная окружения.
+func (sessionStore) dir() (string, error) { //nolint:methodtofunc // хранилище намеренно единое.
+	base, err := configRoot()
+	if err != nil {
+		return "", err
 	}
 
 	return filepath.Join(base, sessionDirName), nil

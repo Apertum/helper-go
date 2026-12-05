@@ -30,7 +30,7 @@ func TestEndToEndAgainstBuiltService(t *testing.T) {
 	dsn := mustDedicatedDatabaseDSN(t)
 	service := startService(t, dsn)
 
-	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv(envConfigDir, t.TempDir())
 	t.Setenv(envAPIAddress, service.address)
 	t.Setenv(envLogin, e2eLogin)
 

@@ -231,6 +231,11 @@ func TestUploadNormalizesFileName(t *testing.T) {
 		{name: "абсолютный путь отсечён", fileName: "/etc/passwd.mp3", wantName: "passwd.mp3"},
 		{name: "относительный путь отсечён", fileName: "../../запись.mp3", wantName: "запись.mp3"},
 		{name: "точки в имени сохранены", fileName: "отчёт.2026-12-01.wav", wantName: "отчёт.2026-12-01.wav"},
+		// Обратный слэш — разделитель только на Windows, но клиенты с Windows шлют путь целиком: имя
+		// обязано получаться одинаковым на любой ОС, где собран сервис.
+		{name: "путь Windows отсечён", fileName: `C:\Users\ivan\встреча.mp3`, wantName: "встреча.mp3"},
+		{name: "относительный путь Windows отсечён", fileName: `..\..\каталог\запись.wav`, wantName: "запись.wav"},
+		{name: "смешанные разделители отсечены", fileName: `/tmp\вложенный/запись.m4a`, wantName: "запись.m4a"},
 	}
 
 	for _, tc := range tests {
@@ -273,6 +278,7 @@ func TestUploadContentTypeRecognition(t *testing.T) {
 		{name: "поток без указания формата решается расширением", fileName: "встреча.m4a", contentType: "application/octet-stream", wantType: "audio/mp4"},
 		{name: "без объявления типа решает расширение", fileName: "встреча.mp3", contentType: "", wantType: "audio/mpeg"},
 		{name: "ни объявления, ни знакомого расширения", fileName: "встреча", contentType: "", wantType: ""},
+		{name: "расширение имени каталога не решает", fileName: `C:\встречи.mp3\запись`, contentType: "", wantType: ""},
 		{name: "неизвестный формат", fileName: "встреча.bin", contentType: "application/octet-stream", wantType: ""},
 		{name: "тип вне списка", fileName: "встреча.pdf", contentType: "application/pdf", wantType: ""},
 	}

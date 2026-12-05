@@ -2,13 +2,14 @@ package main
 
 import (
 	"errors"
+	"io/fs"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -21,6 +22,9 @@ import (
 // signingKey — ключ подписи тестового процесса: длиннее минимума, заданного настройками. Значение
 // тестовое и не используется нигде кроме прогонов бинарника этим пакетом.
 const signingKey = "binary-test-signing-key-0123456789abcde"
+
+// helperBinaryName — имя собираемого сервиса; расширение добавляет exeName.
+const helperBinaryName = "helper"
 
 // Запуск собранного бинарника против недоступной базы: код 1, адрес не занят, пароль не показан.
 func TestBuiltBinaryStopsWhenDatabaseUnavailable(t *testing.T) {
@@ -90,7 +94,7 @@ type helperRun struct {
 func mustBuildHelper(t *testing.T) string {
 	t.Helper()
 
-	binary := filepath.Join(mustWorkDir(t), "helper")
+	binary := filepath.Join(mustWorkDir(t), exeName(helperBinaryName))
 
 	out, err := exec.CommandContext(t.Context(), "go", "build", "-o", binary, ".").CombinedOutput()
 	if err != nil {
@@ -187,17 +191,8 @@ func mustRunHelperWithWork(t *testing.T, binary, address, dsn, migrations string
 	}
 
 	require.NoError(t, outFile.Close())
-	require.NoError(t, cmd.Process.Signal(syscall.SIGTERM))
 
-	var waitErr error
-
-	select {
-	case waitErr = <-done:
-	case <-time.After(shutdownTimeout + 5*time.Second):
-		_ = cmd.Process.Kill() //nolint:errdiscarded // Процесс убивают по таймауту остановки: он мог завершиться и сам.
-
-		t.Fatal("процесс не завершился после сигнала остановки")
-	}
+	waitErr := mustStopLikeOperator(t, "процесс", cmd, done)
 
 	logged, err := os.ReadFile(logPath)
 	require.NoError(t, err)
@@ -207,24 +202,50 @@ func mustRunHelperWithWork(t *testing.T, binary, address, dsn, migrations string
 	return helperRun{code: exitCode(waitErr), log: string(logged)}
 }
 
+// errGracefulStopUnsupported — ОС не умеет доставлять дочернему процессу плановый сигнал оператора.
+var errGracefulStopUnsupported = errors.New("плановая остановка сигналом оператора в этой ОС недоступна")
+
+// mustStopLikeOperator останавливает процесс тем же сигналом, что даёт оператор, и возвращает ошибку
+// его завершения. В ОС, где такой сигнал недоставим (Windows), процесс убирается принудительно, а тест
+// помечается пропуском: проверять плановую остановку нечем, а незавершённый процесс отравил бы прогоны
+// соседей. Ошибку доставки по другой причине тест считает падением.
+func mustStopLikeOperator(t *testing.T, subject string, cmd *exec.Cmd, done <-chan error) error {
+	t.Helper()
+
+	stopErr := stopLikeOperator(cmd.Process)
+	if errors.Is(stopErr, errGracefulStopUnsupported) {
+		_ = cmd.Process.Kill() //nolint:errdiscarded // Принудительная уборка: планового сигнала в этой ОС нет.
+
+		<-done
+
+		t.Skipf("%s: плановая остановка сигналом оператора в этой ОС не проверяется: %v", subject, stopErr)
+	}
+
+	require.NoErrorf(t, stopErr, "сигнал %s не доставлен", subject)
+
+	var waitErr error
+
+	select {
+	case waitErr = <-done:
+	case <-time.After(shutdownTimeout + 5*time.Second):
+		_ = cmd.Process.Kill() //nolint:errdiscarded // Процесс убивают по таймауту остановки: он мог завершиться и сам.
+
+		t.Fatalf("%s не завершился после сигнала остановки", subject)
+	}
+
+	return waitErr
+}
+
 // helperEnv — окружение дочернего процесса. Управляемые настройки задаёт тест целиком: наследовать их
 // нельзя, потому что оболочка разработчика с `set -a; . ./.env` подменила бы адрес и строку
 // подключения, а в списке окружения первая запись переменной побеждает последующие. Пустой key
 // означает, что ключ подписи в окружении не появляется вовсе.
 func helperEnv(dsn, address, migrations, key string) []string {
-	managed := map[string]bool{
-		config.EnvDatabaseDSN:    true,
-		config.EnvAddress:        true,
-		config.EnvLogLevel:       true,
-		config.EnvMigrationsPath: true,
-		config.EnvJWTSigningKey:  true,
-	}
-
-	env := make([]string, 0, len(os.Environ())+len(managed))
+	env := make([]string, 0, len(os.Environ())+len(managedEnvNames)+2)
 
 	for _, pair := range os.Environ() {
 		name, _, _ := strings.Cut(pair, "=")
-		if !managed[name] {
+		if !managedEnv(name) {
 			env = append(env, pair)
 		}
 	}
@@ -240,6 +261,25 @@ func helperEnv(dsn, address, migrations, key string) []string {
 	}
 
 	return env
+}
+
+// managedEnvNames — настройки, значение которых задаёт тест: их наследуют из окружения разработчика
+// только в изменённом виде.
+var managedEnvNames = []string{
+	config.EnvDatabaseDSN,
+	config.EnvAddress,
+	config.EnvLogLevel,
+	config.EnvMigrationsPath,
+	config.EnvJWTSigningKey,
+}
+
+// managedEnv решает, относится ли имя переменной к управляемым настройкам. Сравнение без учёта регистра:
+// на Windows имена переменных регистронезависимы, и точное совпадение оставило бы в окружении дочернего
+// процесса две записи одной настройки с разными значениями.
+func managedEnv(name string) bool {
+	return slices.ContainsFunc(managedEnvNames, func(managed string) bool {
+		return strings.EqualFold(name, managed)
+	})
 }
 
 // waitHealthy опрашивает проверку готовности, пока сервис не ответит 200.
@@ -270,8 +310,9 @@ func mustWaitHealthy(t *testing.T, address string, done <-chan error) {
 	t.Fatal("сервис не ответил на проверку готовности за 20 с")
 }
 
-// skipIfProcessForbidden пропускает тест, когда запретил сам окружение (запуск дочернего процесса или
-// сборка недопустимы), а не сервис повёл себя неверно.
+// mustSkipIfProcessForbidden пропускает тест, когда запуск дочернего процесса запретил сам окружение
+// (каталог без права исполнения, политика запуска), а не сервис повёл себя неверно. Признак берётся из
+// кода ошибки, а не из текста: сообщения ОС на Windows локализованы и по тексту не узнаваемы.
 func mustSkipIfProcessForbidden(t *testing.T, err error, log string) {
 	t.Helper()
 
@@ -279,9 +320,8 @@ func mustSkipIfProcessForbidden(t *testing.T, err error, log string) {
 		return
 	}
 
-	text := strings.ToLower(err.Error() + " " + log)
-	if strings.Contains(text, "operation not permitted") || strings.Contains(text, "permission denied") {
-		t.Skipf("запуск дочернего процесса недоступен в этом окружении: %v", err)
+	if errors.Is(err, fs.ErrPermission) {
+		t.Skipf("запуск дочернего процесса недоступен в этом окружении: %v: %s", err, firstLine(log))
 	}
 }
 

@@ -308,10 +308,10 @@ func takeMeetingFile(part *multipart.Part) (meetingUpload, bool, error) {
 
 // readMeetingFile дочитывает часть с файлом: проверяет имя, размер и тип содержания.
 func readMeetingFile(part *multipart.Part) (meetingUpload, error) {
-	fileName := filepath.Base(part.FileName())
+	fileName := uploadFileName(part.FileName())
 
 	switch {
-	case fileName == "." || fileName == ".." || fileName == string(filepath.Separator) || fileName == "":
+	case fileName == "" || fileName == "." || fileName == ".." || fileName == "/" || fileName == `\`:
 		return meetingUpload{}, errNoFileName
 	case len(fileName) > uploadFilenameMaxLen:
 		return meetingUpload{}, errLongFileName
@@ -336,6 +336,14 @@ func readMeetingFile(part *multipart.Part) (meetingUpload, error) {
 	}
 
 	return meetingUpload{fileName: fileName, contentType: contentType, payload: payload}, nil
+}
+
+// uploadFileName оставляет из имени, присланного частью формы, только сам файл. Разделителями считаются
+// и «/», и «\»: клиенты с Windows приходят с путём целиком, а filepath.Base на Linux обратный слэш
+// разделителем не считает — иначе одно и то же имя дало бы разное имя встречи и разный тип содержания в
+// зависимости от того, на какой ОС собран сервис.
+func uploadFileName(raw string) string {
+	return filepath.Base(strings.ReplaceAll(raw, `\`, "/"))
 }
 
 // meetingContentType определяет тип содержания принятой части по объявленному типу либо по расширению

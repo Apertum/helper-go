@@ -49,7 +49,7 @@ type runResult struct {
 func runCLI(t *testing.T, cfg runConfig) runResult {
 	t.Helper()
 
-	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv(envConfigDir, t.TempDir())
 	t.Setenv(envAPIAddress, "")
 	t.Setenv(envLogin, "")
 
@@ -311,7 +311,7 @@ func TestLoginRefusesToAskPasswordWhenStorageUnavailable(t *testing.T) {
 	secrets := &recordingSecrets{value: testPassword}
 
 	result := runCLI(t, runConfig{address: stub.address(), secrets: secrets,
-		env:  map[string]string{envLogin: "tester", "XDG_CONFIG_HOME": filepath.Join(blocker, "config")},
+		env:  map[string]string{envLogin: "tester", envConfigDir: filepath.Join(blocker, "config")},
 		args: []string{commandLogin}})
 
 	assert.Equal(t, exitFailure, result.code)

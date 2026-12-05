@@ -7,7 +7,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sync"
-	"syscall"
 	"testing"
 	"time"
 
@@ -221,20 +220,12 @@ func startHelperProcess(t *testing.T, binary, name, address, dsn, migrations str
 	return process
 }
 
-// finish останавливает процесс сигналом оператора и возвращает журнал с кодом возврата.
+// finish останавливает процесс сигналом оператора и возвращает журнал с кодом возврата. В ОС без
+// планового сигнала процесс убирается принудительно, а тест помечается пропуском (mustStopLikeOperator).
 func (p *helperProcess) mustFinish(t *testing.T) (journal string, code int) {
 	t.Helper()
 
-	require.NoErrorf(t, p.cmd.Process.Signal(syscall.SIGTERM), "сигнал %s не доставлен", p.name)
-
-	var waitErr error
-
-	select {
-	case waitErr = <-p.done:
-	case <-time.After(shutdownTimeout + 5*time.Second):
-		_ = p.cmd.Process.Kill() //nolint:errdiscarded // Процесс убивают по таймауту остановки: он мог завершиться и сам.
-		t.Fatalf("%s не завершился после сигнала остановки", p.name)
-	}
+	waitErr := mustStopLikeOperator(t, p.name, p.cmd, p.done)
 
 	require.NoError(t, p.file.Close())
 

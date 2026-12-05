@@ -14,16 +14,21 @@ import (
 // Тесты хранилища сеанса: файл должен содержать ровно то, что нужно для следующего запуска, и ничего
 // лишнего — ни пароля, ни адреса сервиса.
 
-// isolateSession переводит каталог конфигурации в отдельный каталог теста.
+// isolateSession переводит каталог сеанса в отдельный каталог теста. Своя переменная нужна потому, что
+// os.UserConfigDir на Windows игнорирует XDG_CONFIG_HOME и указал бы на настоящий профиль разработчика.
 func isolateSession(t *testing.T) string {
 	t.Helper()
 
 	configHome := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", configHome)
+	t.Setenv(envConfigDir, configHome)
 
 	return configHome
 }
 
+// Права каталога и файла сеанса проверяются по ОС (session_perms_unix_test.go, session_perms_windows_test.go):
+// 0700/0600 — POSIX-биты, которых в Windows нет, а защита сеанса там строится на правах учётной записи —
+// см. cmd/cli/README.md.
+//
 //nolint:paralleltest // тест выставляет переменные окружения: t.Setenv запрещён в параллельном тесте.
 func TestSessionFileKeepsOwnerOnlyPermissions(t *testing.T) {
 	isolateSession(t)
@@ -36,13 +41,7 @@ func TestSessionFileKeepsOwnerOnlyPermissions(t *testing.T) {
 	path, err := sessionFiles.path()
 	require.NoError(t, err)
 
-	dirInfo, err := os.Stat(dir)
-	require.NoError(t, err)
-	assert.Equal(t, os.FileMode(sessionDirPerm), dirInfo.Mode().Perm(), "каталог сеанса доступен только владельцу")
-
-	fileInfo, err := os.Stat(path)
-	require.NoError(t, err)
-	assert.Equal(t, os.FileMode(sessionFilePerm), fileInfo.Mode().Perm(), "файл сеанса доступен только владельцу")
+	assertSessionOwnerOnlyPerms(t, dir, path)
 }
 
 //nolint:paralleltest // тест выставляет переменные окружения: t.Setenv запрещён в параллельном тесте.
@@ -70,16 +69,46 @@ func TestSessionFileHoldsNoPasswordOrAddress(t *testing.T) {
 	}, stored, "в файле только состав сеанса")
 }
 
-// Каталог сеанса берётся из каталога конфигурации пользователя — того самого, что задаёт os.UserConfigDir.
+// Каталог сеанса задаётся собственной переменной одинаково во всех ОС; путь строится от неё как есть.
 //
 //nolint:paralleltest // тест выставляет переменные окружения: t.Setenv запрещён в параллельном тесте.
-func TestSessionPathFollowsUserConfigDir(t *testing.T) {
+func TestSessionPathFollowsConfigDirVariable(t *testing.T) {
 	configHome := isolateSession(t)
+
+	dir, err := sessionFiles.dir()
+	require.NoError(t, err)
+	assert.Equal(t, filepath.Join(configHome, sessionDirName), dir)
 
 	path, err := sessionFiles.path()
 	require.NoError(t, err)
 
 	assert.Equal(t, filepath.Join(configHome, sessionDirName, sessionFileName), path)
+}
+
+// Без переменной остаётся каталог конфигурации пользователя — тот самый, что определяет ОС: на Linux
+// это $XDG_CONFIG_HOME либо ~/.config, на Windows — %AppData%.
+func TestSessionPathFallsBackToUserConfigDir(t *testing.T) {
+	t.Setenv(envConfigDir, "")
+
+	base, err := os.UserConfigDir()
+	if err != nil {
+		t.Skipf("каталог конфигурации пользователя недоступен в этом окружении: %v", err)
+	}
+
+	path, err := sessionFiles.path()
+	require.NoError(t, err)
+
+	assert.Equal(t, filepath.Join(base, sessionDirName, sessionFileName), path)
+}
+
+// Относительный путь привязал бы сеанс к текущему каталогу запуска: вход в одном каталоге перестал бы
+// находиться в другом.
+func TestSessionPathRejectsRelativeConfigDir(t *testing.T) {
+	t.Setenv(envConfigDir, filepath.Join("относительный", "каталог"))
+
+	_, err := sessionFiles.path()
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), envConfigDir)
 }
 
 //nolint:paralleltest // тест выставляет переменные окружения: t.Setenv запрещён в параллельном тесте.

@@ -3,11 +3,13 @@ package main
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -27,6 +29,9 @@ const (
 	envTestDatabaseDSN = "TEST_DATABASE_DSN"
 	cliSchemaPrefix    = "helper_cli_"
 	cliSigningKey      = "cli-binary-test-signing-key-012345678"
+
+	// serviceBinaryName — имя сервиса, собираемого для сквозного прогона; расширение добавляет exeName.
+	serviceBinaryName = "helper"
 )
 
 // Справочный вызов собранного бинарника: код 0, сервис не нужен.
@@ -107,14 +112,14 @@ func buildCLI(t *testing.T) string {
 func buildService(t *testing.T) string {
 	t.Helper()
 
-	return mustGoBuild(t, filepath.Join("..", "helper"), "helper")
+	return mustGoBuild(t, filepath.Join("..", "helper"), serviceBinaryName)
 }
 
 func mustGoBuild(t *testing.T, packagePath, name string) string {
 	t.Helper()
 
 	dir := mustBinaryWorkDir(t)
-	binary := filepath.Join(dir, name)
+	binary := filepath.Join(dir, exeName(name))
 
 	out, err := exec.CommandContext(t.Context(), "go", "build", "-o", binary, packagePath).CombinedOutput()
 	if err != nil {
@@ -152,7 +157,7 @@ func mustRunBinary(t *testing.T, binary, configHome string, args ...string) bina
 	cmd := exec.CommandContext(t.Context(), binary, args...)
 	cmd.Dir = filepath.Dir(binary)
 
-	cmd.Env = append(os.Environ(), "XDG_CONFIG_HOME="+configHome, envAPIAddress+"=", envLogin+"=")
+	cmd.Env = append(os.Environ(), envConfigDir+"="+configHome, envAPIAddress+"=", envLogin+"=")
 
 	out, err := cmd.CombinedOutput()
 	mustSkipIfProcessDenied(t, err, string(out))
@@ -198,6 +203,8 @@ func exitCodeOf(err error) int {
 	return 0
 }
 
+// mustSkipIfProcessDenied пропускает тест, когда запуск дочернего процесса запретил само окружение.
+// Признак берётся из кода ошибки: сообщения ОС на Windows локализованы и по тексту не узнаваемы.
 func mustSkipIfProcessDenied(t *testing.T, err error, log string) {
 	t.Helper()
 
@@ -205,9 +212,8 @@ func mustSkipIfProcessDenied(t *testing.T, err error, log string) {
 		return
 	}
 
-	text := strings.ToLower(err.Error() + " " + log)
-	if strings.Contains(text, "operation not permitted") || strings.Contains(text, "permission denied") {
-		t.Skipf("запуск дочернего процесса недоступен в этом окружении: %v", err)
+	if errors.Is(err, fs.ErrPermission) {
+		t.Skipf("запуск дочернего процесса недоступен в этом окружении: %v: %s", err, firstLineOf(log))
 	}
 }
 
@@ -263,8 +269,11 @@ func startService(t *testing.T, dsn string) serviceProcess {
 
 		stopped = true
 
-		_ = logFile.Close()                  //nolint:errdiscarded // Файл журнала закрывают перед остановкой процесса.
-		_ = cmd.Process.Signal(os.Interrupt) //nolint:errdiscarded // Процесс мог завершиться раньше; отсутствие сигнала обработают ниже.
+		_ = logFile.Close() //nolint:errdiscarded // Файл журнала закрывают перед остановкой процесса.
+
+		// Остановка тем же сигналом, что даёт оператор; где ОС его не доставляет (Windows) — сразу
+		// принудительно, иначе стоп ждал бы своего таймаута.
+		stopLikeOperator(cmd.Process)
 
 		select {
 		case <-done:
@@ -298,19 +307,11 @@ func startService(t *testing.T, dsn string) serviceProcess {
 func serviceEnv(t *testing.T, dsn, address string) []string {
 	t.Helper()
 
-	managed := map[string]bool{
-		config.EnvDatabaseDSN:    true,
-		config.EnvAddress:        true,
-		config.EnvLogLevel:       true,
-		config.EnvMigrationsPath: true,
-		config.EnvJWTSigningKey:  true,
-	}
-
-	env := make([]string, 0, len(os.Environ()))
+	env := make([]string, 0, len(os.Environ())+len(serviceManagedEnv))
 
 	for _, pair := range os.Environ() {
 		name, _, _ := strings.Cut(pair, "=")
-		if !managed[name] {
+		if !managedEnv(name) {
 			env = append(env, pair)
 		}
 	}
@@ -325,6 +326,24 @@ func serviceEnv(t *testing.T, dsn, address string) []string {
 		config.EnvMigrationsPath+"="+migrations,
 		config.EnvJWTSigningKey+"="+cliSigningKey,
 	)
+}
+
+// serviceManagedEnv — настройки сервиса, значение которых задаёт тест.
+var serviceManagedEnv = []string{
+	config.EnvDatabaseDSN,
+	config.EnvAddress,
+	config.EnvLogLevel,
+	config.EnvMigrationsPath,
+	config.EnvJWTSigningKey,
+}
+
+// managedEnv решает, относится ли имя переменной окружения к управляемым. Сравнение без учёта регистра:
+// на Windows имена регистронезависимы, и точное совпадение оставило бы в окружении дочернего процесса две
+// записи одной настройки с разными значениями.
+func managedEnv(name string) bool {
+	return slices.ContainsFunc(serviceManagedEnv, func(managed string) bool {
+		return strings.EqualFold(name, managed)
+	})
 }
 
 func mustWaitHealthyAt(t *testing.T, address string, done <-chan error) {
