@@ -25,6 +25,20 @@ docker compose -f docker-compose.yml up -d
 docker compose -f docker-compose.yml down      # остановить, данные остаются в ./postgres_data
 ```
 
+Те же шаги скриптами PowerShell (переменные сессии и подготовка схемы им тоже нужны):
+
+```powershell
+.\deploy\db-up.ps1                            # up -d из корня модуля + ожидание pg_isready
+. .\deploy\use-env.ps1                        # .env → переменные сессии, значений не печатает
+.\deploy\schema-new.ps1 -Name helper_shared_test
+.\deploy\test-db.ps1                          # прогон тестов с базой
+.\deploy\db-down.ps1                          # остановить, данные остаются в ./postgres_data
+```
+
+Данные здесь — монтирование каталога `./postgres_data`, а не именованный том: «down -v» ничего не
+удаляет, полный сброс базы — остановка плюс ручное удаление этого каталога. Скрипты выполняются на
+машине с docker; в этом окружении PowerShell недоступен, поэтому они здесь не прогонялись.
+
 Контейнеры: `local_postgres` (порт 5432) и `local_pgadmin` (порт 5050). healthcheck файла проверяет
 готовность через `pg_isready`, pgAdmin стартует только после неё. Файл байт-в-байт совпадает с
 версией владельца и в этом прогоне не выполнялся.

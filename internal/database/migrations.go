@@ -44,7 +44,7 @@ func RunMigrations(dsn, path string) error {
 		return nil
 	}
 
-	tool, err := migrate.New("file://"+path, dsn)
+	tool, err := migrate.New(migrationSourceURL(path), dsn)
 	if err != nil {
 		return fmt.Errorf("подготовка применения миграций из каталога %s: %w", path, err)
 	}
@@ -79,6 +79,15 @@ func RunMigrations(dsn, path string) error {
 
 // errNotDirectory — путь указан под каталог миграций, но по нему не каталог.
 var errNotDirectory = errors.New("это не каталог")
+
+// migrationSourceURL собирает адрес каталога файлов изменений схемы для миграционного инструмента.
+//
+// Разделители переводятся в «/»: инструмент разбирает адрес как URL, а обратный слеш абсолютного
+// пути Windows («E:\proj\migrations») читает в нём как начало номера порта и отвергает адрес ещё
+// до обращения к базе. На Unix-платформах перевод ничего не меняет.
+func migrationSourceURL(path string) string {
+	return "file://" + filepath.ToSlash(path)
+}
 
 // checkMigrationsDir различает отсутствующий каталог (ошибка запуска: применять нечего, и это похоже
 // на неверный путь) и существующий пустой (легальное состояние: каталог заполняется по мере

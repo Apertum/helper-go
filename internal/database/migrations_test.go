@@ -2,6 +2,7 @@ package database
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"testing"
@@ -50,6 +51,21 @@ func TestRunMigrationsEmptyDirectorySkipsDriver(t *testing.T) {
 	t.Parallel()
 
 	require.NoError(t, RunMigrations("postgres://localhost:1/absent", t.TempDir()))
+}
+
+// Адрес каталога инструмент разбирает как URL, а обратный слеш пути Windows читает в нём как начало
+// номера порта и отвергает адрес до обращения к базе. Проверка берёт путь текущей платформы, поэтому
+// ловит ошибку на Windows так же, как проходит на Unix.
+func TestMigrationSourceURLIsParsableByDriver(t *testing.T) {
+	t.Parallel()
+
+	source := migrationSourceURL(t.TempDir())
+
+	assert.Contains(t, source, "file://", "адрес обязан остаться схемой file://: %s", source)
+	assert.NotContains(t, source, `\`, "адрес не должен содержать обратных слешей: %s", source)
+
+	_, err := url.Parse(source)
+	require.NoErrorf(t, err, "миграционный инструмент не смог бы разобрать адрес %s", source)
 }
 
 // writeMigrationFiles создаёт пару файлов изменения с указанным номером версии и уникальным именем

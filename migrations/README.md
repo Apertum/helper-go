@@ -4,6 +4,11 @@
 запросов. Откат сервис не выполняет ни при каком исходе: неудачное изменение оставляет схему на
 предыдущей версии, а разбор причины — задача человека.
 
+как катим:
+```azure
+migrate -database "postgres://postgres:postgres@localhost:5432/local_dev?sslmode=disable&search_path=helper" -path ./migrations up
+```
+
 ## Правила именования
 
 ```text

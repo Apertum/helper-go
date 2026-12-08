@@ -28,6 +28,15 @@ func initLogs(t *testing.T, level string) (console *bytes.Buffer, path string) {
 	oldOut, oldFormatter, oldLevel := old.Out, old.Formatter, old.Level
 
 	t.Cleanup(func() {
+		// Файл закрывается до уборки временного каталога: открытым он оставался бы занятым, а Windows
+		// не даёт удалить файл, открытый процессом. Очистки снимаются в обратном порядке, поэтому эта
+		// опережает удаление каталога, зарегистрированное t.TempDir().
+		if logFile != nil {
+			require.NoError(t, logFile.Close())
+
+			logFile = nil
+		}
+
 		logrus.SetOutput(oldOut)
 		logrus.SetFormatter(oldFormatter)
 		logrus.SetLevel(oldLevel)

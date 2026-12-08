@@ -100,10 +100,10 @@ func TestMigrationsDirResolvesToProjectCatalog(t *testing.T) {
 
 	dir, err := MigrationsDir()
 	require.NoError(t, err)
-	assert.True(t, strings.HasPrefix(dir, "/"), "путь обязан быть абсолютным: %s", dir)
-	assert.True(t, strings.HasSuffix(dir, "/migrations"), "путь обязан вести в каталог миграций: %s", dir)
+	assert.True(t, filepath.IsAbs(dir), "путь обязан быть абсолютным: %s", dir)
+	assert.Equal(t, "migrations", filepath.Base(dir), "путь обязан вести в каталог миграций: %s", dir)
 
-	up, err := filepath.Glob(dir + "/*.up.sql")
+	up, err := filepath.Glob(filepath.Join(dir, "*.up.sql"))
 	require.NoError(t, err)
 	assert.NotEmpty(t, up, "набор изменений схемы пуст")
 }

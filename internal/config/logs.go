@@ -26,6 +26,10 @@ const (
 // процесса быть не должно.
 var logFilePath = filepath.Join("logs", "app.log")
 
+// logFile — открытый приёмник журнала. Переменная нужна, чтобы повторный LogsInit закрыл прежний
+// файл: открытым он остаётся занятым, а Windows не даёт удалить каталог с занятым файлом.
+var logFile *lumberjack.Logger
+
 // LogsInit настраивает журналирование: человекочитаемая консоль и JSON-файл с ротацией.
 //
 // Вызывается после разбора конфигурации — до него пишет logrus дефолтным форматом. Повторный вызов
@@ -41,20 +45,30 @@ func LogsInit(level string) error {
 		return fmt.Errorf("создание каталога логов %s: %w", filepath.Dir(logFilePath), err)
 	}
 
+	// Прежний файл закрывается до смены приёмника: открытым он оставался бы занятым до выхода
+	// процесса, и повторный вызов копировал бы дескрипторы вместо замены приёмника.
+	if logFile != nil {
+		if err = logFile.Close(); err != nil {
+			return fmt.Errorf("закрытие прежнего файла логов: %w", err)
+		}
+	}
+
+	logFile = &lumberjack.Logger{
+		Filename:   logFilePath,
+		MaxSize:    logMaxSizeMB,
+		MaxAge:     logMaxAgeDay,
+		MaxBackups: logMaxBackups,
+		Compress:   true,
+		LocalTime:  true,
+	}
+
 	logrus.SetLevel(lvl)
 	logrus.SetFormatter(&consoleFormatter{})
 
 	// Хук ставится один: ReplaceHooks убирает предыдущие, иначе повторный вызов дублировал бы записи.
 	logrus.StandardLogger().ReplaceHooks(logrus.LevelHooks{})
 	logrus.AddHook(&jsonFileHook{
-		out: &lumberjack.Logger{
-			Filename:   logFilePath,
-			MaxSize:    logMaxSizeMB,
-			MaxAge:     logMaxAgeDay,
-			MaxBackups: logMaxBackups,
-			Compress:   true,
-			LocalTime:  true,
-		},
+		out: logFile,
 		// Отладочные уровни в файл не пишутся: он остаётся журналом значимых событий.
 		levels: []logrus.Level{
 			logrus.PanicLevel,
