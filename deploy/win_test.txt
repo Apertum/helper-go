@@ -1,0 +1,49 @@
+  ◆︎ PowerShell-синтаксис;
+
+    Основное: $env: на время сессии
+
+     1 cd E:\GO\projects\helper-go
+     2 $env:TEST_DATABASE_DSN = 'postgres://<user>:<password>@127.0.0.1:5432/<db>?sslmode=disable'
+     3 $env:CGO_ENABLED       = '1'          # нужен для -race
+     4 go test -race -count=1 -v ./...        # собственная схема (TEST_DATABASE_SCHEMA не задана)
+     5
+     6 docker exec local_postgres psql -U $env:DB_USER -d $env:DB_NAME -c "CREATE SCHEMA IF NOT EXISTS helper_shared_test"
+     7 $env:TEST_DATABASE_SCHEMA = 'helper_shared_test'
+     8 go test -count=1 ./...
+
+    Значения живут в процессе оболочки и наследуются go test, а также собранным бинарником helper, который тесты запускают как дочерний процесс.
+
+    Важные мелочи именно под ваши значения:
+
+     - одинарные кавычки для DSN и паролей: в двойных PowerShell раскрывает $ и грависы, а они в паролях бывают;
+     - снять значение: Remove-Item Env:\TEST_DATABASE_SCHEMA (пустая строка тоже подходит — режим «своя схема» выбирается по пустому значению);
+     - «одноразово», не засоряя сессию:
+     1   & { $env:TEST_DATABASE_SCHEMA = 'helper_shared_test'; try { go test -count=1 ./... } finally { Remove-Item Env:\TEST_DATABASE_SCHEMA } }
+      В PowerShell нет приставки VAR=значение команда, как в bash — это главная разница с командами из README;
+     - не задавайте через setx / [Environment]::SetEnvironmentVariable(...,'User'): DSN с паролем осядет в реестре в открытом виде и будет наследоваться всеми процессами пользователя.
+
+    cmd.exe (если сессия в нём)
+
+     1 set TEST_DATABASE_DSN=postgres://user:pass@127.0.0.1:5432/db?sslmode=disable
+     2 set TEST_DATABASE_SCHEMA=helper_shared_test
+     3 set CGO_ENABLED=1
+     4 go test -race -count=1 ./...
+     5 set TEST_DATABASE_SCHEMA=        REM снять
+    В cmd пробелы вокруг = ставить нельзя, а кавычки попадают в значение — для DSN их лучше не использовать.
+
+    Аналог source .tmp/env-db
+
+    go test сам .env не читает (его читают только compose-файлы), поэтому файл надо разложить в переменные оболочки. Минимальный env-db.ps1:
+
+     1 Get-Content -LiteralPath '.tmp\env-db' | ForEach-Object {
+     2     if ($_ -match '^\s*(?:export\s+)?(?<k>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?<v>.*)$') {
+     3         Set-Item -Path ('Env:' + $Matches.k) -Value $Matches.v.Trim('"').Trim("'")
+     4     }
+     5 }
+
+    Запуск: . .\env-db.ps1 (точка = «выполнить в текущей области видимости», иначе переменные не появятся). Положить такой скрипт в репозиторий или держать локально — скажите, если нужен коммит; в deploy/ его сейчас нет.
+
+    Запуск тестов из IDE
+
+    Если гоняете не из терминала, переменные задаются в конфигурации запуска, а не в оболочке: GoLand — Run/Debug Configurations →Go Build (или Go Test) → поле Environment; VS Code — "env": { "TEST_DATABASE_DSN": "..." } в
+    launch.json/настройках Go-расширения. Значение из терминала туда не попадает.

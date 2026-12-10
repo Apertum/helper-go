@@ -1,0 +1,49 @@
+# База для Linux + podman. Отдельный файл, а не правка docker-compose.yml: тот работает под docker
+# на другой машине разработки. Имена переменных (`DB_USER`, `DB_PASSWORD`, `DB_NAME`), наружный порт
+# 5432 и смысл хранилища данных совпадают с docker-версией, чтобы .env и DATABASE_DSN не зависели от
+# машины.
+#
+# Отличия диктует образ Pangolin DB (проверено на 15.5-6.5.1): кластер слушает 5433 вместо 5432, данные
+# лежат в /pgdata/data вместо /var/lib/postgresql/data, и entrypoint не создаёт роль и базу из
+# POSTGRES_USER/POSTGRES_DB — за это отвечает монтируемый скрипт.
+services:
+  postgres:
+    image: docker-dev.registry-ci.delta.sbrf.ru/ci02281165/ci03069386/pangolin-db-sberlinux952-pg-vector:15.5-6.5.1
+    container_name: helper_postgres
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      # Наружный порт тот же, что в docker-версии, а внутри — 5433. Публикация только на петлевой
+      # интерфейс: база не должна слушать все адреса хоста.
+      - "127.0.0.1:5432:5433"
+    volumes:
+      # Данные — в именованном томе, а не в ./postgres_data как в docker-версии: в rootless podman
+      # кластер принадлежит пользователю подволки, и каталог внутри модуля становится нечитаемым для
+      # хостового пользователя, из-за чего `go vet ./...` и `go build ./...` падают на обходе дерева.
+      # Отдельного `podman unshare chown` при этом не требуется.
+      - helper_postgres_data:/pgdata/data
+      # Имя сортируется раньше 01-init.sql образа: тот выполняется уже в базе $POSTGRES_DB
+      - ./deploy/pangolin-init.sh:/user_scripts.d/00-app-user.sh:z
+    healthcheck:
+      # pg_isready в образе есть (/usr/bin/pg_isready), порт проверки — внутренний 5433.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5433 -U ${DB_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    # Первый старт на пустом томе завершается кодом 2: образ поднимает кластер для пользовательских
+    # скриптов асинхронно, и скрипты успевают подключиться раньше готовности. Повторная попытка
+    # штатно доводит базу до рабочего состояния, поэтому перезапуск ограничен двумя попытками —
+    # бесконечный цикл скрыл бы настоящую ошибку конфигурации.
+    restart: on-failure:2
+    networks:
+      - local_network
+
+networks:
+  local_network:
+    driver: bridge
+
+volumes:
+  helper_postgres_data:
