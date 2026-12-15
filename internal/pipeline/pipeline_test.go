@@ -5,6 +5,7 @@ import (
 	"errors"
 	"sort"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/stretchr/testify/assert"
@@ -361,26 +362,40 @@ func TestExternalCallsHaveOwnLimits(t *testing.T) {
 
 // TestTaskDeadlineProducesRefusalWithTimeoutText проверяет превышение времени задачи: зависшее обращение
 // не удерживает воркера, задача уходит в отказ с текстом о превышении времени.
+//
+// Срок задаётся виртуальными часами testing/synctest: реальные миллисекунды тест не тратит, а ожидание
+// истечения остаётся точным — гонка «успел/не успел» исключена. Разбор идёт в горутине bubble;
+// synctest.Sleep двигает виртуальные часы на срок дедлайна, synctest.Wait — ждёт, пока горутина разбора
+// не заблокируется на отмене, и только после этого наружный cancel освобождает захваченный канал: иначе
+// отмена родительского контекста раньше записи отказа подменила бы причину «deadline exceeded»
+// на «context canceled».
 func TestTaskDeadlineProducesRefusalWithTimeoutText(t *testing.T) {
 	t.Parallel()
 
-	gate := make(chan struct{})
-	defer close(gate)
+	synctest.Test(t, func(t *testing.T) {
+		gate := make(chan struct{})
+		defer close(gate)
 
-	store := claimedStore(t)
-	pool := newTestPool(store, readyContent(), &fakeSpeech{traffic: &traffic{gate: gate}}, &fakeLLM{traffic: &traffic{}})
+		store := claimedStore(t)
+		pool := newTestPool(store, readyContent(), &fakeSpeech{traffic: &traffic{gate: gate}}, &fakeLLM{traffic: &traffic{}})
 
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
-	defer cancel()
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
 
-	//nolint:errdiscarded // Исход проверяют по состоянию пула, а не по возврату этой обработки.
-	_ = pool.processTask(ctx, models.ProcessingTask{ID: testTaskID, MeetingID: testMeetingID, Status: models.TaskProcessing})
+		//nolint:errdiscarded // Исход проверяют по состоянию пула, а не по возврату этой обработки.
+		go func() {
+			_ = pool.processTask(ctx, models.ProcessingTask{ID: testTaskID, MeetingID: testMeetingID, Status: models.TaskProcessing})
+		}()
 
-	assert.Equal(t, models.TaskFailed, store.status(testTaskID))
-	reason, recorded := store.failReason(testTaskID)
-	require.True(t, recorded, "причина отказа обязана быть записана")
+		synctest.Sleep(20 * time.Millisecond)
+		synctest.Wait()
+		cancel()
 
-	assert.Contains(t, reason, "deadline exceeded")
+		assert.Equal(t, models.TaskFailed, store.status(testTaskID))
+		reason, recorded := store.failReason(testTaskID)
+		require.True(t, recorded, "причина отказа обязана быть записана")
+
+		assert.Contains(t, reason, "deadline exceeded")
+	})
 }
 
 // TestCancelledTaskStillWritesRefusal проверяет запись отказа после отмены: задача, прерванная остановкой,
