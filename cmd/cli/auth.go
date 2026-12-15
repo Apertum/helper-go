@@ -234,6 +234,10 @@ func (a *app) authorized(def commandDef, meetingID, query string, factory bodyFa
 		return outcome(def.name, def.method, path, response, out)
 	}
 
+	// Тело отказа вычитывается до закрытия: тело запроса загрузки отдаётся горутной, пишущей в io.Pipe, и
+	// если transport не успеет его вычитать, закрытие тела эту горутину не освобождает — повтор загрузки
+	// оставлял бы в процессу висящую горутину и открытый файл (вычитывание ограничено сроком запроса).
+	drainBody(response.Body, timeout)
 	closeBody(response)
 
 	if stored, err = a.refresh(def.name, stored); err != nil {

@@ -275,3 +275,28 @@ func closeBody(response *http.Response) {
 
 	_ = response.Body.Close() //nolint:errdiscarded // Тело уже прочитано вызывающим кодом, ошибка закрытия не на что не влияет.
 }
+
+// drainBody вычитывает тело до конца: закрытие тела горутина-писец не освобождает, а недочитанное тело
+// запроса, отдаваемого горутной в io.Pipe, держит эту горутину и открытый файл вечно. Вычитывание
+// ограничено сроком ожидания запроса: transport даёт телу столько же времени, сколько самому запросу.
+func drainBody(body io.Reader, timeout time.Duration) {
+	if body == nil {
+		return
+	}
+
+	deadline := time.NewTimer(timeout)
+	defer func() { _ = deadline.Stop() }()
+
+	done := make(chan struct{})
+
+	go func() {
+		defer close(done)
+
+		_, _ = io.Copy(io.Discard, body) //nolint:errdiscarded // Тело уже не нужно: важно лишь, что горутина-писец освободилась.
+	}()
+
+	select {
+	case <-done:
+	case <-deadline.C:
+	}
+}
