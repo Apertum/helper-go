@@ -241,6 +241,38 @@ func TestMarkInterruptedMovesOnlyWorkingTasks(t *testing.T) {
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 
+// TestMarkInterruptedSkipsTasksAlreadyMoved: условный UPDATE первой задачи затронул ноль строк — её
+// успел перевести другой процесс. История на неё не пишется и в счётчик не входит: фиктивный переход
+// «рабочий → отказ» означал бы состояние, которого не было. Штатный исход ошибкой не считается.
+func TestMarkInterruptedSkipsTasksAlreadyMoved(t *testing.T) {
+	t.Parallel()
+
+	repo, mock := newTasksMock(t)
+
+	other := "5e4d3c2b-1a09-4876-9543-210fedcba987"
+
+	mock.ExpectBegin()
+	mock.ExpectQuery(regexp.QuoteMeta(statesByIDsQuery)).WithArgs(sqlmock.AnyArg()).
+		WillReturnRows(stateRows(
+			taskState{id: taskTestID, status: models.TaskProcessing},
+			taskState{id: other, status: models.TaskSummarized},
+		))
+	mock.ExpectExec(regexp.QuoteMeta(markFailedSQL)).WithArgs(taskTestID, models.ReasonInterrupted, models.TaskProcessing).
+		WillReturnResult(sqlmock.NewResult(0, 0))
+	mock.ExpectExec(regexp.QuoteMeta(markFailedSQL)).WithArgs(other, models.ReasonInterrupted, models.TaskSummarized).
+		WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectExec(regexp.QuoteMeta(insertEventQuery)).
+		WithArgs(other, models.TaskSummarized, models.TaskFailed, models.ReasonInterrupted).
+		WillReturnResult(sqlmock.NewResult(0, 1))
+	mock.ExpectCommit()
+
+	moved, err := repo.MarkInterrupted(context.Background(), []string{taskTestID, other}, models.ReasonInterrupted)
+
+	require.NoError(t, err)
+	assert.Equal(t, 1, moved, "считается только подтверждённая смена статуса")
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
 // TestMarkInterruptedWithoutIDSendsNoQueries проверяет пустой список: обращений к базе быть не должно,
 // иначе остановка процесса без забранных задач делала бы лишнее запрос.
 func TestMarkInterruptedWithoutIDSendsNoQueries(t *testing.T) {

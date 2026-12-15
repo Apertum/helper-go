@@ -276,6 +276,10 @@ func (r *Tasks) advance(ctx context.Context, taskID, markSQL string, extraArgs [
 // interrupt переводит задачи из рабочего статуса в отказ: сначала читает настоящие статусы выбранных
 // задач, затем для каждой выполняет условный переход и пишет историю — всё одной транзакцией, чтобы
 // состояние и его объяснение не разъезжались.
+//
+// Если условный UPDATE затронул ноль строк, задача к моменту перехода уже вышла из рабочего статуса
+// (её перевёл другой процесс): история не пишется и в счётчик не входит — это штатный исход разбора,
+// ошибка не возвращается. Иначе история содержала бы переход, которого не было, а счётчик — завышал бы.
 func (r *Tasks) interrupt(ctx context.Context, statesSQL string, args []any, reason string) (int, error) {
 	text := truncateReason(reason)
 
@@ -292,21 +296,35 @@ func (r *Tasks) interrupt(ctx context.Context, statesSQL string, args []any, rea
 		return 0, err
 	}
 
+	moved := 0
+
 	for _, state := range states {
-		if _, err = tx.ExecContext(ctx, markFailedSQL, state.id, text, state.status); err != nil {
-			return 0, fmt.Errorf("переход задачи %s в отказ: %w", state.id, err)
+		res, execErr := tx.ExecContext(ctx, markFailedSQL, state.id, text, state.status)
+		if execErr != nil {
+			return 0, fmt.Errorf("переход задачи %s в отказ: %w", state.id, execErr)
 		}
 
-		if _, err = tx.ExecContext(ctx, insertEventQuery, state.id, state.status, models.TaskFailed, text); err != nil {
-			return 0, fmt.Errorf("добавление записи истории статусов: %w", err)
+		affected, countErr := res.RowsAffected()
+		if countErr != nil {
+			return 0, fmt.Errorf("проверка перехода задачи %s в отказ: %w", state.id, countErr)
 		}
+
+		if affected == 0 {
+			continue
+		}
+
+		if _, eventErr := tx.ExecContext(ctx, insertEventQuery, state.id, state.status, models.TaskFailed, text); eventErr != nil {
+			return 0, fmt.Errorf("добавление записи истории статусов: %w", eventErr)
+		}
+
+		moved++
 	}
 
 	if err = tx.Commit(); err != nil {
 		return 0, fmt.Errorf("запись разбора незавершённых задач: %w", err)
 	}
 
-	return len(states), nil
+	return moved, nil
 }
 
 // readStates читает пары «идентификатор — рабочий статус» выборкой указанной формы.
