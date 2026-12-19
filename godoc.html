@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>helper-go — документация по комментариям в коде</title>
+<style>
+
+:root { --ink: #222; --muted: #666; --line: #e0e0e0; --accent: #375eab; --bg: #fdfdfd; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+       color: var(--ink); background: var(--bg); line-height: 1.55; }
+code, pre, tt { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { display: flex; align-items: flex-start; max-width: 1400px; margin: 0 auto; }
+#toc { flex: 0 0 300px; position: sticky; top: 0; max-height: 100vh; overflow-y: auto;
+       padding: 20px 16px 40px; border-right: 1px solid var(--line); }
+#toc h2 { font-size: 14px; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+#toc ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+#toc li { margin: 2px 0; }
+#toc li a { display: block; padding: 2px 6px; border-radius: 3px; }
+#toc li a:hover { background: #eef2f8; text-decoration: none; }
+#toc li.sub a { padding-left: 18px; color: var(--muted); }
+main { flex: 1 1 auto; min-width: 0; padding: 24px 32px 96px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 20px; margin: 40px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 16px; margin: 28px 0 6px; }
+h4 { font-size: 14px; margin: 20px 0 4px; color: var(--muted); }
+p { margin: 8px 0; }
+pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px;
+      overflow-x: auto; font-size: 13px; white-space: pre-wrap; }
+.godoc-decl > p, .godoc-method > p { margin: 8px 0; }
+code { background: #f6f8fa; border-radius: 3px; padding: 1px 4px; font-size: 90%; }
+pre code { background: none; padding: 0; }
+dl { margin: 8px 0; }
+dd { margin: 2px 0 2px 16px; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
+td.num { text-align: right; white-space: nowrap; color: var(--muted); }
+section { margin: 0 0 8px; }
+.godoc-decl { margin: 26px 0; }
+.godoc-sig { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; color: var(--muted);
+             margin: 2px 0 6px; }
+.godoc-decl-title { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px;
+                    background: #eef2f8; border-left: 3px solid var(--accent); padding: 6px 10px;
+                    border-radius: 0 3px 3px 0; }
+.godoc-index { background: #fafbfd; border: 1px solid var(--line); border-radius: 4px;
+               padding: 10px 14px; margin: 12px 0 24px; font-size: 14px; }
+.godoc-group { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+               border-bottom: 1px dashed var(--line); padding-bottom: 3px; }
+.godoc-import { margin: 2px 0 14px; }
+.godoc-files td { font-size: 13px; }
+.pkg-note { color: var(--muted); font-size: 13px; margin: 4px 0 18px; }
+@media (max-width: 900px) {
+  .wrap { display: block; }
+  #toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+  main { padding: 16px; }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav id="toc">
+<h2>Пакеты</h2>
+<ul>
+<li><a href="#pkg-0">helper-go/cmd/cli</a></li>
+<li><a href="#pkg-1">helper-go/cmd/helper</a></li>
+<li><a href="#pkg-2">helper-go/internal/auth</a></li>
+<li><a href="#pkg-3">helper-go/internal/config</a></li>
+<li><a href="#pkg-4">helper-go/internal/database</a></li>
+<li><a href="#pkg-5">helper-go/internal/handler</a></li>
+<li><a href="#pkg-6">helper-go/internal/llm</a></li>
+<li><a href="#pkg-7">helper-go/internal/middleware</a></li>
+<li><a href="#pkg-8">helper-go/internal/models</a></li>
+<li><a href="#pkg-9">helper-go/internal/pipeline</a></li>
+<li><a href="#pkg-10">helper-go/internal/repository</a></li>
+<li><a href="#pkg-11">helper-go/internal/service</a></li>
+<li><a href="#pkg-12">helper-go/internal/speech</a></li>
+<li><a href="#pkg-13">helper-go/internal/testdb</a></li>
+</ul>
+</nav>
+<main>
+<h1>helper-go — документация по комментариям в коде</h1>
+<p class="pkg-note">Документация собрана из комментариев в коде инструментом godoc
+(golang.org/x/tools/cmd/godoc). Обвязку интерфейса godoc страница не содержит:
+остались комментарии, объявления и примеры.</p>
+<section class="pkg" id="pkg-0">
+<h2 class="pkg-title">helper-go/cmd/cli</h2>
+<p>Пакет main — консольная утилита helper: учётная запись и команды над встречами. Разговор с
+сервисом идёт по тем же маршрутам, что у человека; доступ к базе у утилиты нет.</p>
+
+</section>
+<section class="pkg" id="pkg-1">
+<h2 class="pkg-title">helper-go/cmd/helper</h2>
+<p>Команда helper — сервис «Умный помощник для конспектирования встреч».
+Порядок запуска фиксирован: конфигурация → журналирование → база данных → изменения схемы →
+HTTP-сервер. Любое неудачное действие прерывает запуск с кодом 1, не начиная приём запросов.</p>
+
+</section>
+<section class="pkg" id="pkg-2">
+<h2 class="pkg-title">helper-go/internal/auth</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/auth&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package auth выпускает и проверяет самодостаточные токены доступа и обновления.
+<p>Токен подписывается HMAC-SHA256 ключом процесса, поэтому проверка не обращается к хранилищу.
+Назначение токена входит в утверждения: токен доступа не принимается вместо обновляющего и
+наоборот. Алгоритм фиксирован на стороне сервера — заявленному в заголовке алгоритму не верим.
+
+ 
+ </p>
+</p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-variables">Variables</a></dd>
+<dd><a href="#Claims">type Claims</a></dd>
+<dd><a href="#Kind">type Kind</a></dd>
+<dd><a href="#Principal">type Principal</a></dd>
+<dd><a href="#TokenIssuer">type TokenIssuer</a></dd>
+<dd><a href="#NewTokenIssuer">func NewTokenIssuer(key string) (*TokenIssuer, error)</a></dd>
+<dd><a href="#TokenIssuer.Issue">func (i *TokenIssuer) Issue(id, login string) (TokenPair, error)</a></dd>
+<dd><a href="#TokenIssuer.Verify">func (i *TokenIssuer) Verify(raw string, want Kind) (*Claims, error)</a></dd>
+<dd><a href="#TokenIssuer.VerifyAccessToken">func (i *TokenIssuer) VerifyAccessToken(raw string) (Principal, error)</a></dd>
+<dd><a href="#TokenPair">type TokenPair</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="Claims">type Claims <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=3123:3225#L43">tokens.go:43</a></h3>
+<section class="godoc-decl" id="decl-Claims">
+<div class="godoc-sig">type Claims <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=3123:3225#L43">tokens.go:43</a></div>
+<p>Claims — утверждения токена. Subject хранит идентификатор учётной записи, Login — его представление
+для журнала и ответа; оба поля заверены подписью, поэтому запрашивать их у клиента не нужно.
+
+ <pre>type Claims struct {
+ jwt.<a href="#RegisteredClaims">RegisteredClaims</a> Login <a href="#builtin/#string">string</a> `json:"login"`
+ Kind <a href="#Kind">Kind</a> `json:"kind"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="Kind">type Kind <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=900:916#L7">tokens.go:7</a></h3>
+<section class="godoc-decl" id="decl-Kind">
+<div class="godoc-sig">type Kind <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=900:916#L7">tokens.go:7</a></div>
+<p>Kind — назначение токена. Значение попадает в утверждения и проверяется при разборе.
+
+ <pre>type Kind <a href="#builtin/#string">string</a></pre>
+<p>Назначения токена: доступ к ресурсам и обновление пары.
+
+ <pre>const (
+ KindAccess<a href="#Kind">Kind</a> = "access"
+ KindRefresh<a href="#Kind">Kind</a> = "refresh"
+)</pre>
+</p>
+</p>
+</section>
+<h3 class="godoc-group" id="Principal">type Principal <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=7164:7244#L135">tokens.go:135</a></h3>
+<section class="godoc-decl" id="decl-Principal">
+<div class="godoc-sig">type Principal <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=7164:7244#L135">tokens.go:135</a></div>
+<p>Principal — идентичность из проверенного токена: то, что слои выше читают о вызывающей стороне.
+Отдельный тип нужен, чтобы middleware и обработчики работали со значением, а не со всеми
+утверждениями токена.
+
+ <pre>type Principal struct {
+ ID <a href="#builtin/#string">string</a> `json:"id"`
+ Login <a href="#builtin/#string">string</a> `json:"login"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="TokenIssuer">type TokenIssuer <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=3990:4052#L61">tokens.go:61</a></h3>
+<section class="godoc-decl" id="decl-TokenIssuer">
+<div class="godoc-sig">type TokenIssuer <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=3990:4052#L61">tokens.go:61</a></div>
+<p>TokenIssuer подписывает и разбирает токены одним ключом. Значение неизменяемо после создания,
+поэтому параллельные вызовы и тесты с разными ключами не влияют друг на друга.
+
+ <pre>type TokenIssuer struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-NewTokenIssuer">
+<div class="godoc-sig">func NewTokenIssuer <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=4365:4418#L68">tokens.go:68</a></div>
+<pre>func NewTokenIssuer(key <a href="#builtin/#string">string</a>) (*<a href="#TokenIssuer">TokenIssuer</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>NewTokenIssuer создаёт издателя ключа key. Короткий ключ отвергается: подпись на нём подбирается,
+а молча принять такую настройку означало бы выпустить подделываемые токены.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-TokenIssuer.Issue">
+<div class="godoc-sig">func (*TokenIssuer) Issue <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=5154:5218#L86">tokens.go:86</a></div>
+<pre>func (i *<a href="#TokenIssuer">TokenIssuer</a>) Issue(id, login <a href="#builtin/#string">string</a>) (<a href="#TokenPair">TokenPair</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Issue выпускает пару токенов для учётной записи id с логином login: короткий доступный и долгий
+обновляющий. Пары выдаются целиком — маршрут входа не различает виды токенов по вызовам.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-TokenIssuer.Verify">
+<div class="godoc-sig">func (*TokenIssuer) Verify <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=6158:6226#L109">tokens.go:109</a></div>
+<pre>func (i *<a href="#TokenIssuer">TokenIssuer</a>) Verify(raw <a href="#builtin/#string">string</a>, want <a href="#Kind">Kind</a>) (*<a href="#Claims">Claims</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Verify разбирает токен и требует его назначения want. Возвращаются утверждения целиком:
+вызывающему коду нужны и идентификатор, и логин. Тексты ошибок не содержат ни ключа, ни токена.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-TokenIssuer.VerifyAccessToken">
+<div class="godoc-sig">func (*TokenIssuer) VerifyAccessToken <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=7613:7683#L143">tokens.go:143</a></div>
+<pre>func (i *<a href="#TokenIssuer">TokenIssuer</a>) VerifyAccessToken(raw <a href="#builtin/#string">string</a>) (<a href="#Principal">Principal</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>VerifyAccessToken проверяет токен доступа и возвращает субъекта запроса. Отдельный метод нужен
+затем, чтобы слой транспорта не оперировал видами токенов: обновление проверяется Verify с явным
+назначением.
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="TokenPair">type TokenPair <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=3456:3674#L52">tokens.go:52</a></h3>
+<section class="godoc-decl" id="decl-TokenPair">
+<div class="godoc-sig">type TokenPair <a class="godoc-src" href="/src/helper-go/internal/auth/tokens.go?s=3456:3674#L52">tokens.go:52</a></div>
+<p>TokenPair — выпущенная пара токенов. Сроки отдаются секундами, чтобы слой ответа не зависел от
+единиц измерения этого пакета.
+
+ <pre>type TokenPair struct {
+ AccessToken <a href="#builtin/#string">string</a> `json:"access_token"`
+ RefreshToken <a href="#builtin/#string">string</a> `json:"refresh_token"`
+ AccessExpiresIn <a href="#builtin/#int64">int64</a> `json:"expires_in"`
+ RefreshExpiresIn <a href="#builtin/#int64">int64</a> `json:"refresh_expires_in"`
+}
+</pre>
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-3">
+<h2 class="pkg-title">helper-go/internal/config</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/config&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package config разбирает настройки запуска сервиса.
+<p>Источники для каждой настройки: переменная окружения, флаг командной строки и значение по
+умолчанию. Порядок старшинства — непустая переменная окружения, затем явно переданный флаг
+(флаг, совпадающий со значением по умолчанию, явным не считается), затем значение по умолчанию.
+Уровень журналирования задаётся только переменной окружения.
+<p>Разбор не выполняет побочных действий: ни файлов, ни каталогов, ни сетевых соединений. Он же
+отбраковывает значения, с которыми запуск продолжать нельзя, называя в ошибке настройку, её
+источник и причину. Строка подключения в тексты ошибок не попадает.
+
+ 
+ </p>
+</p>
+</p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-constants">Constants</a></dd>
+<dd><a href="#LogsInit">func LogsInit(level string) error</a></dd>
+<dd><a href="#Config">type Config</a></dd>
+<dd><a href="#Load">func Load(args []string) (*Config, error)</a></dd>
+<dd><a href="#LoadFromEnvironment">func LoadFromEnvironment() (*Config, error)</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="LogsInit">func LogsInit <a class="godoc-src" href="/src/helper-go/internal/config/logs.go?s=1959:1992#L28">logs.go:28</a></h3>
+<section class="godoc-decl" id="decl-LogsInit">
+<div class="godoc-sig">func LogsInit <a class="godoc-src" href="/src/helper-go/internal/config/logs.go?s=1959:1992#L28">logs.go:28</a></div>
+<pre>func LogsInit(level <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>LogsInit настраивает журналирование: человекочитаемая консоль и JSON-файл с ротацией.
+<p>Вызывается после разбора конфигурации — до него пишет logrus дефолтным форматом. Повторный вызов
+заменяет прежние настройки, а не копит приёмники. Ошибка возвращается, если каталог логов создать
+не удалось: продолжение работы без файла логов означало бы потерю диагностики.
+
+ 
+ 
+
+ 
+ 
+ 
+ 
+ </p>
+</p>
+</section>
+<h3 class="godoc-group" id="Config">type Config <a class="godoc-src" href="/src/helper-go/internal/config/config.go?s=4325:5631#L64">config.go:64</a></h3>
+<section class="godoc-decl" id="decl-Config">
+<div class="godoc-sig">type Config <a class="godoc-src" href="/src/helper-go/internal/config/config.go?s=4325:5631#L64">config.go:64</a></div>
+<p>Config содержит настройки запуска процесса.
+
+ <pre>type Config struct {
+// Address — адрес HTTP-сервера. Флаг: -a | ENV: RUN_ADDRESS | по умолчанию ":8080".
+ Address <a href="#builtin/#string">string</a>// DatabaseDSN — строка подключения к PostgreSQL. Флаг: -d | ENV: DATABASE_DSN | обязателен.
+ DatabaseDSN <a href="#builtin/#string">string</a>// MigrationsPath — каталог файлов миграций. Флаг: -m | ENV: MIGRATIONS_PATH | по умолчанию "migrations".
+ MigrationsPath <a href="#builtin/#string">string</a>// LogLevel — уровень журналирования. ENV: LOG_LEVEL | по умолчанию "info" | флага нет.
+ LogLevel <a href="#builtin/#string">string</a>// JWTSigningKey — ключ подписи токенов. Флаг: -j | ENV: JWT_SIGNING_KEY | обязателен, не короче// minSigningKeyLen байт. Значение в тексты ошибок не попадает.
+ JWTSigningKey <a href="#builtin/#string">string</a>// SpeechProvider — реализация распознавания речи. Флаг: -sp | ENV: SPEECH_PROVIDER | по умолчанию// defaultProvider; иных допустимых значений пока нет.
+ SpeechProvider <a href="#builtin/#string">string</a>// LLMProvider — реализация текстовой модели. Флаг: -lp | ENV: LLM_PROVIDER | по умолчанию// defaultProvider.
+ LLMProvider <a href="#builtin/#string">string</a>
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-Load">
+<div class="godoc-sig">func Load <a class="godoc-src" href="/src/helper-go/internal/config/config.go?s=6189:6230#L93">config.go:93</a></div>
+<pre>func Load(args []<a href="#builtin/#string">string</a>) (*<a href="#Config">Config</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Load разбирает args и окружение, возвращая готовые настройки или ошибку валидации.
+<p>При ошибке настройки не возвращаются: вызывающий код не должен успеть применить половину
+разобранных значений.
+
+ 
+ 
+ 
+ 
+ </p>
+</p>
+</section>
+<section class="godoc-method" id="decl-LoadFromEnvironment">
+<div class="godoc-sig">func LoadFromEnvironment <a class="godoc-src" href="/src/helper-go/internal/config/config.go?s=5751:5794#L85">config.go:85</a></div>
+<pre>func LoadFromEnvironment() (*<a href="#Config">Config</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>LoadFromEnvironment разбирает аргументы процесса и окружение процесса.
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+
+
+
+
+
+
+
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-4">
+<h2 class="pkg-title">helper-go/internal/database</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/database&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package database подключается к PostgreSQL и применяет изменения схемы.
+
+ 
+ </p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-constants">Constants</a></dd>
+<dd><a href="#Open">func Open(ctx context.Context, dsn string) (*sql.DB, error)</a></dd>
+<dd><a href="#RedactDSN">func RedactDSN(dsn string) string</a></dd>
+<dd><a href="#RunMigrations">func RunMigrations(dsn, path string) error</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="Open">func Open <a class="godoc-src" href="/src/helper-go/internal/database/open.go?s=2008:2067#L29">open.go:29</a></h3>
+<section class="godoc-decl" id="decl-Open">
+<div class="godoc-sig">func Open <a class="godoc-src" href="/src/helper-go/internal/database/open.go?s=2008:2067#L29">open.go:29</a></div>
+<pre>func Open(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, dsn <a href="#builtin/#string">string</a>) (*<a href="#database/sql/">sql</a>.<a href="#database/sql/#DB">DB</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Open создаёт пул соединений с явными лимитами и проверяет доступность базы ограниченным по
+времени действием.
+<p>При неудачной проверке пул закрывается здесь же: вызывающий код не должен получать соединения,
+с которыми потом невозможно работать. Строка подключения в текст ошибки не попадает — для
+диагностики служит RedactDSN.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</p>
+</section>
+<h3 class="godoc-group" id="RedactDSN">func RedactDSN <a class="godoc-src" href="/src/helper-go/internal/database/redact.go?s=848:881#L7">redact.go:7</a></h3>
+<section class="godoc-decl" id="decl-RedactDSN">
+<div class="godoc-sig">func RedactDSN <a class="godoc-src" href="/src/helper-go/internal/database/redact.go?s=848:881#L7">redact.go:7</a></div>
+<pre>func RedactDSN(dsn <a href="#builtin/#string">string</a>) <a href="#builtin/#string">string</a></pre>
+<p>RedactDSN возвращает нечувствительную часть строки подключения для логов и текстов ошибок:
+хост, порт и имя базы. Поддерживаются оба формата — URL
+(postgres://user:password@host:port/db?params) и keyword/value
+(host=localhost port=5432 dbname=db user=u password=p). Пользователь, пароль и прочие параметры
+отбрасываются.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="RunMigrations">func RunMigrations <a class="godoc-src" href="/src/helper-go/internal/database/migrations.go?s=1614:1656#L18">migrations.go:18</a></h3>
+<section class="godoc-decl" id="decl-RunMigrations">
+<div class="godoc-sig">func RunMigrations <a class="godoc-src" href="/src/helper-go/internal/database/migrations.go?s=1614:1656#L18">migrations.go:18</a></div>
+<pre>func RunMigrations(dsn, path <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>RunMigrations применяет отсутствующие изменения схемы из каталога path к базе dsn.
+<p>Вызывается процессом при старте до приёма запросов, поэтому применение обязано быть идемпотентным:
+повторный запуск ничего не меняет и не считает это ошибкой. Откат сервис не выполняет ни при каком
+исходе — обратные файлы предназначены для ручного прогона инструментом.
+<p>dsn принимается в URL-форме (postgres://user:password@host:port/db): её разбирает драйвер
+golang-migrate. Ошибка возвращается с причиной и без строки подключения целиком.
+
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+
+
+
+
+
+
+
+</p>
+</p>
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-5">
+<h2 class="pkg-title">helper-go/internal/handler</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/handler&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package handler содержит HTTP-обработчики сервиса.
+
+ 
+ </p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-constants">Constants</a></dd>
+<dd><a href="#Health">func Health(db pinger) http.HandlerFunc</a></dd>
+<dd><a href="#Auth">type Auth</a></dd>
+<dd><a href="#NewAuth">func NewAuth(svc AuthService) *Auth</a></dd>
+<dd><a href="#Auth.Login">func (a *Auth) Login(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#Auth.Logout">func (a *Auth) Logout(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#Auth.Me">func (a *Auth) Me(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#Auth.Refresh">func (a *Auth) Refresh(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#Auth.Register">func (a *Auth) Register(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#AuthResponse">type AuthResponse</a></dd>
+<dd><a href="#AuthService">type AuthService</a></dd>
+<dd><a href="#LoginRequest">type LoginRequest</a></dd>
+<dd><a href="#MeResponse">type MeResponse</a></dd>
+<dd><a href="#MeetingIntake">type MeetingIntake</a></dd>
+<dd><a href="#MeetingQueries">type MeetingQueries</a></dd>
+<dd><a href="#NewMeetingQueries">func NewMeetingQueries(svc MeetingQueryService) *MeetingQueries</a></dd>
+<dd><a href="#MeetingQueries.Delete">func (h *MeetingQueries) Delete(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#MeetingQueries.List">func (h *MeetingQueries) List(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#MeetingQueries.Question">func (h *MeetingQueries) Question(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#MeetingQueries.Retry">func (h *MeetingQueries) Retry(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#MeetingQueries.Search">func (h *MeetingQueries) Search(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#MeetingQueries.Status">func (h *MeetingQueries) Status(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#MeetingQueries.Transcript">func (h *MeetingQueries) Transcript(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#MeetingQueryService">type MeetingQueryService</a></dd>
+<dd><a href="#Meetings">type Meetings</a></dd>
+<dd><a href="#NewMeetings">func NewMeetings(intake MeetingIntake) *Meetings</a></dd>
+<dd><a href="#Meetings.StopAccepting">func (h *Meetings) StopAccepting()</a></dd>
+<dd><a href="#Meetings.Upload">func (h *Meetings) Upload(w http.ResponseWriter, r *http.Request)</a></dd>
+<dd><a href="#RefreshRequest">type RefreshRequest</a></dd>
+<dd><a href="#RegisterRequest">type RegisterRequest</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="Health">func Health <a class="godoc-src" href="/src/helper-go/internal/handler/health.go?s=1278:1317#L18">health.go:18</a></h3>
+<section class="godoc-decl" id="decl-Health">
+<div class="godoc-sig">func Health <a class="godoc-src" href="/src/helper-go/internal/handler/health.go?s=1278:1317#L18">health.go:18</a></div>
+<pre>func Health(db pinger) <a href="#net/http/">http</a>.<a href="#net/http/#HandlerFunc">HandlerFunc</a></pre>
+<p>Health отвечает 200, если база отвечает, и 503 с причиной — если нет.
+<p>Причина формулируется категорией отказа: строка подключения и её части в ответ не попадают.
+
+ 
+ 
+
+ 
+ 
+ 
+ 
+ </p>
+</p>
+</section>
+<h3 class="godoc-group" id="Auth">type Auth <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=3037:3074#L66">auth.go:66</a></h3>
+<section class="godoc-decl" id="decl-Auth">
+<div class="godoc-sig">type Auth <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=3037:3074#L66">auth.go:66</a></div>
+<p>Auth — HTTP-обработчики маршрутов авторизации.
+
+ <pre>type Auth struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-NewAuth">
+<div class="godoc-sig">func NewAuth <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=3152:3187#L71">auth.go:71</a></div>
+<pre>func NewAuth(svc <a href="#AuthService">AuthService</a>) *<a href="#Auth">Auth</a></pre>
+<p>NewAuth собирает обработчики над сервисом.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Auth.Login">
+<div class="godoc-sig">func (*Auth) Login <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=4542:4602#L104">auth.go:104</a></div>
+<pre>func (a *<a href="#Auth">Auth</a>) Login(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Login выдаёт пару токенов. Неверные данные и неизвестная учётная запись отвечают одинаково;
+непустые поля проверяются до обращения к сервису, чтобы пустой запрос не уходил в выборку.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Auth.Logout">
+<div class="godoc-sig">func (*Auth) Logout <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=6404:6465#L157">auth.go:157</a></div>
+<pre>func (a *<a href="#Auth">Auth</a>) Logout(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Logout отвечает 204 без тела. Серверных действий у выхода нет: выданный токен остаётся
+действительным до конца своего короткого срока (design D11).
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Auth.Me">
+<div class="godoc-sig">func (*Auth) Me <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=7135:7192#L175">auth.go:175</a></div>
+<pre>func (a *<a href="#Auth">Auth</a>) Me(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Me отдаёт учётную запись из проверенного токена. Идентификатор не читается ни из тела, ни из строки
+запроса: телом этого ответа распоряжается только подпись токена.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Auth.Refresh">
+<div class="godoc-sig">func (*Auth) Refresh <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=5486:5548#L131">auth.go:131</a></div>
+<pre>func (a *<a href="#Auth">Auth</a>) Refresh(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Refresh меняет пару токенов по обновляющему токену из тела.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Auth.Register">
+<div class="godoc-sig">func (*Auth) Register <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=3381:3444#L76">auth.go:76</a></div>
+<pre>func (a *<a href="#Auth">Auth</a>) Register(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Register создаёт учётную запись: 201 с парой токенов, 400 на неверную форму, 409 на занятый логин.
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="AuthResponse">type AuthResponse <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=2477:2777#L49">auth.go:49</a></h3>
+<section class="godoc-decl" id="decl-AuthResponse">
+<div class="godoc-sig">type AuthResponse <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=2477:2777#L49">auth.go:49</a></div>
+<p>AuthResponse — результат регистрации, входа и обновления пары токенов.
+
+ <pre>type AuthResponse struct {
+ ID <a href="#builtin/#string">string</a> `json:"id"`
+ Login <a href="#builtin/#string">string</a> `json:"login"`
+ AccessToken <a href="#builtin/#string">string</a> `json:"access_token"`
+ RefreshToken <a href="#builtin/#string">string</a> `json:"refresh_token"`
+ AccessExpiresIn <a href="#builtin/#int64">int64</a> `json:"expires_in"`
+ RefreshExpiresIn <a href="#builtin/#int64">int64</a> `json:"refresh_expires_in"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="AuthService">type AuthService <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=942:1283#L16">auth.go:16</a></h3>
+<section class="godoc-decl" id="decl-AuthService">
+<div class="godoc-sig">type AuthService <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=942:1283#L16">auth.go:16</a></div>
+<p>AuthService — то, что обработчику нужно от сервиса авторизации.
+
+ <pre>type AuthService interface {
+ Register(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, login, password <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/service/">service</a>.<a href="#helper-go/internal/service/#Session">Session</a>, <a href="#builtin/#error">error</a>)
+ Login(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, login, password <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/service/">service</a>.<a href="#helper-go/internal/service/#Session">Session</a>, <a href="#builtin/#error">error</a>)
+ Refresh(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, refreshToken <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/service/">service</a>.<a href="#helper-go/internal/service/#Session">Session</a>, <a href="#builtin/#error">error</a>)
+ Account(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, id <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#User">User</a>, <a href="#builtin/#error">error</a>)
+ Logout() <a href="#builtin/#error">error</a>
+}</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="LoginRequest">type LoginRequest <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=1863:1956#L34">auth.go:34</a></h3>
+<section class="godoc-decl" id="decl-LoginRequest">
+<div class="godoc-sig">type LoginRequest <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=1863:1956#L34">auth.go:34</a></div>
+<p>LoginRequest — состав входа: те же поля, что у регистрации.
+
+ <pre>type LoginRequest struct {
+ Login <a href="#builtin/#string">string</a> `json:"login"`
+ Password <a href="#builtin/#string">string</a> `json:"password"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeResponse">type MeResponse <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=2871:2950#L59">auth.go:59</a></h3>
+<section class="godoc-decl" id="decl-MeResponse">
+<div class="godoc-sig">type MeResponse <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=2871:2950#L59">auth.go:59</a></div>
+<p>MeResponse — учётная запись из проверенного токена.
+
+ <pre>type MeResponse struct {
+ ID <a href="#builtin/#string">string</a> `json:"id"`
+ Login <a href="#builtin/#string">string</a> `json:"login"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingIntake">type MeetingIntake <a class="godoc-src" href="/src/helper-go/internal/handler/meetings.go?s=5386:5570#L101">meetings.go:101</a></h3>
+<section class="godoc-decl" id="decl-MeetingIntake">
+<div class="godoc-sig">type MeetingIntake <a class="godoc-src" href="/src/helper-go/internal/handler/meetings.go?s=5386:5570#L101">meetings.go:101</a></div>
+<p>MeetingIntake — узкий интерфейс потребителя: атомарно принять содержимое встречи вместе с задачей
+обработки. Реализация — repository.Meetings; о транзакциях этот пакет не знает.
+
+ <pre>type MeetingIntake interface {
+ CreateWithContentAndTask(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, userID, sourceName, contentType <a href="#builtin/#string">string</a>,
+ payload []<a href="#builtin/#byte">byte</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#Meeting">Meeting</a>, <a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#ProcessingTask">ProcessingTask</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingQueries">type MeetingQueries <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=3978:4033#L57">meeting_queries.go:57</a></h3>
+<section class="godoc-decl" id="decl-MeetingQueries">
+<div class="godoc-sig">type MeetingQueries <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=3978:4033#L57">meeting_queries.go:57</a></div>
+<p>MeetingQueries — обработчик выборок и действий над встречей (§7 intent.md). Приём файлов живёт в
+Meetings: у него свои лимиты слотов и разбора формы, а здесь нет ни одного принятого тела, кроме
+вопроса.
+
+ <pre>type MeetingQueries struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-NewMeetingQueries">
+<div class="godoc-sig">func NewMeetingQueries <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=4134:4197#L62">meeting_queries.go:62</a></div>
+<pre>func NewMeetingQueries(svc <a href="#MeetingQueryService">MeetingQueryService</a>) *<a href="#MeetingQueries">MeetingQueries</a></pre>
+<p>NewMeetingQueries собирает обработчик над сервисом выборок.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Delete">
+<div class="godoc-sig">func (*MeetingQueries) Delete <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=8829:8900#L180">meeting_queries.go:180</a></div>
+<pre>func (h *<a href="#MeetingQueries">MeetingQueries</a>) Delete(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Delete удаляет встречу вместе со всеми её связанными записями: `DELETE /api/v1/meetings/{meetingID}`.
+Успех — 204 без тела: возвращать после удаления нечего, а тело обязывало бы клиента разбирать
+ответ несуществующей встречи.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.List">
+<div class="godoc-sig">func (*MeetingQueries) List <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=4537:4606#L68">meeting_queries.go:68</a></div>
+<pre>func (h *<a href="#MeetingQueries">MeetingQueries</a>) List(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>List отдаёт встречи автора токена: `GET /api/v1/meetings`. Ответ содержит применённый предел выдачи,
+чтобы потребитель отличил «встреч ровно столько» от «показаны первые».
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Question">
+<div class="godoc-sig">func (*MeetingQueries) Question <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=9904:9977#L202">meeting_queries.go:202</a></div>
+<pre>func (h *<a href="#MeetingQueries">MeetingQueries</a>) Question(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Question отвечает на вопрос по сохранённым материалам встречи:
+`POST /api/v1/meetings/{meetingID}/question`. Тело разбирается с запретом неизвестных полей:
+опечатка в имени поля не должна превращаться в пустой вопрос, на который модель ответила бы чем
+попало. Ни вопрос, ни ответ не сохраняются и в журнал не попадают.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Retry">
+<div class="godoc-sig">func (*MeetingQueries) Retry <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=7822:7892#L155">meeting_queries.go:155</a></div>
+<pre>func (h *<a href="#MeetingQueries">MeetingQueries</a>) Retry(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Retry возвращает завершённую ошибкой обработку в очередь: `POST /api/v1/meetings/{meetingID}/retry`.
+Успех отдаётся тем же 200, что и прочие операции: повтор становится новой очередью той же задачи, а
+не новым ресурсом.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Search">
+<div class="godoc-sig">func (*MeetingQueries) Search <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=6903:6974#L131">meeting_queries.go:131</a></div>
+<pre>func (h *<a href="#MeetingQueries">MeetingQueries</a>) Search(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Search ищет слово в материалах встреч автора токена: `GET /api/v1/meetings/search?keyword=`.
+Значение берётся из строки запроса и не нормализуется здесь — границы и обрезку пробелов знает
+сервис.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Status">
+<div class="godoc-sig">func (*MeetingQueries) Status <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=5148:5219#L88">meeting_queries.go:88</a></div>
+<pre>func (h *<a href="#MeetingQueries">MeetingQueries</a>) Status(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Status отдаёт состояние обработки встречи: `GET /api/v1/meetings/{meetingID}/status`.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Transcript">
+<div class="godoc-sig">func (*MeetingQueries) Transcript <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=5991:6066#L109">meeting_queries.go:109</a></div>
+<pre>func (h *<a href="#MeetingQueries">MeetingQueries</a>) Transcript(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Transcript отдаёт сохранённую расшифровку: `GET /api/v1/meetings/{meetingID}/transcript`. Пока её
+нет, сервис отвечает отказом с текущим статусом — обработчик передаёт его текст как есть.
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="MeetingQueryService">type MeetingQueryService <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=3017:3631#L44">meeting_queries.go:44</a></h3>
+<section class="godoc-decl" id="decl-MeetingQueryService">
+<div class="godoc-sig">type MeetingQueryService <a class="godoc-src" href="/src/helper-go/internal/handler/meeting_queries.go?s=3017:3631#L44">meeting_queries.go:44</a></div>
+<p>MeetingQueryService — то, что обработчику нужно от выборок и действий над сохранёнными встречами.
+Реализация — service.MeetingQueries; различение «нет встречи», «материалов нет» и «повтор не
+требуется» делает сервис, обработчик лишь оформляет ответ существующим конвертом.
+
+ <pre>type MeetingQueryService interface {
+ List(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/service/">service</a>.<a href="#helper-go/internal/service/#MeetingList">MeetingList</a>, <a href="#builtin/#error">error</a>)
+ Status(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingStatus">MeetingStatus</a>, <a href="#builtin/#error">error</a>)
+ Transcript(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/service/">service</a>.<a href="#helper-go/internal/service/#MeetingTranscript">MeetingTranscript</a>, <a href="#builtin/#error">error</a>)
+ Find(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, userID, keyword <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/service/">service</a>.<a href="#helper-go/internal/service/#MeetingMatches">MeetingMatches</a>, <a href="#builtin/#error">error</a>)
+ Retry(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/service/">service</a>.<a href="#helper-go/internal/service/#MeetingRetry">MeetingRetry</a>, <a href="#builtin/#error">error</a>)
+ Delete(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a>
+ Question(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID, question <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/service/">service</a>.<a href="#helper-go/internal/service/#MeetingAnswer">MeetingAnswer</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="Meetings">type Meetings <a class="godoc-src" href="/src/helper-go/internal/handler/meetings.go?s=6158:6263#L116">meetings.go:116</a></h3>
+<section class="godoc-decl" id="decl-Meetings">
+<div class="godoc-sig">type Meetings <a class="godoc-src" href="/src/helper-go/internal/handler/meetings.go?s=6158:6263#L116">meetings.go:116</a></div>
+<p>Meetings — обработчик приёма файлов встреч.
+
+ <pre>type Meetings struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-NewMeetings">
+<div class="godoc-sig">func NewMeetings <a class="godoc-src" href="/src/helper-go/internal/handler/meetings.go?s=6345:6393#L125">meetings.go:125</a></div>
+<pre>func NewMeetings(intake <a href="#MeetingIntake">MeetingIntake</a>) *<a href="#Meetings">Meetings</a></pre>
+<p>NewMeetings собирает обработчик приёма встреч.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Meetings.StopAccepting">
+<div class="godoc-sig">func (*Meetings) StopAccepting <a class="godoc-src" href="/src/helper-go/internal/handler/meetings.go?s=7015:7049#L133">meetings.go:133</a></div>
+<pre>func (h *<a href="#Meetings">Meetings</a>) StopAccepting()</pre>
+<p>StopAccepting закрывает приём новых загрузок: фаза остановки зовёт её до завершения HTTP-сервера,
+чтобы начатые загрузки дособрались, а новые очереди на слоты не образовывались. Идемпотентна.
+Загрузка без свободного слота после этого отвечает 503 — повторить её клиент сможет следующим
+процессом.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Meetings.Upload">
+<div class="godoc-sig">func (*Meetings) Upload <a class="godoc-src" href="/src/helper-go/internal/handler/meetings.go?s=7837:7902#L146">meetings.go:146</a></div>
+<pre>func (h *<a href="#Meetings">Meetings</a>) Upload(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, r *<a href="#net/http/">http</a>.<a href="#net/http/#Request">Request</a>)</pre>
+<p>Upload принимает загруженный файл: `POST /api/v1/meetings` с полем `file` в multipart-форме.
+<p>Содержимое читается целиком в память под пределом maxUploadBytes: байты нужны речевому клиенту,
+поэтому сохранить их всё равно пришлось бы, а временный файл стал бы дополнительным носителем
+записей разговоров. Владелец встречи берётся из проверенного токена — поля формы с идентификатором
+пользователя не читаются вовсе.
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</p>
+</section>
+<h3 class="godoc-group" id="RefreshRequest">type RefreshRequest <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=2242:2313#L41">auth.go:41</a></h3>
+<section class="godoc-decl" id="decl-RefreshRequest">
+<div class="godoc-sig">type RefreshRequest <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=2242:2313#L41">auth.go:41</a></div>
+<p>RefreshRequest — обновляющий токен принимается в теле: маршрут публичный, поэтому заголовок
+Authorization для него означал бы «нужен токен, чтобы получить токен».
+
+ <pre>type RefreshRequest struct {
+ RefreshToken <a href="#builtin/#string">string</a> `json:"refresh_token"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="RegisterRequest">type RegisterRequest <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=1664:1760#L28">auth.go:28</a></h3>
+<section class="godoc-decl" id="decl-RegisterRequest">
+<div class="godoc-sig">type RegisterRequest <a class="godoc-src" href="/src/helper-go/internal/handler/auth.go?s=1664:1760#L28">auth.go:28</a></div>
+<p>RegisterRequest — учётная запись, которую создаёт регистрация.
+
+ <pre>type RegisterRequest struct {
+ Login <a href="#builtin/#string">string</a> `json:"login"`
+ Password <a href="#builtin/#string">string</a> `json:"password"`
+}
+</pre>
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-6">
+<h2 class="pkg-title">helper-go/internal/llm</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/llm&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package llm содержит текстовую модель. Настоящих поставщиков в MVP нет: mock работает внутри
+процесса, возвращает детерминированный результат и не открывает сетевых соединений
+(decisions.md §2.1).
+
+ 
+ </p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-constants">Constants</a></dd>
+<dd><a href="#pkg-variables">Variables</a></dd>
+<dd><a href="#Mock">type Mock</a></dd>
+<dd><a href="#New">func New() *Mock</a></dd>
+<dd><a href="#Mock.Answer">func (*Mock) Answer(ctx context.Context, question, contextText string) (string, error)</a></dd>
+<dd><a href="#Mock.Summarize">func (*Mock) Summarize(ctx context.Context, transcript string) (string, error)</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="Mock">type Mock <a class="godoc-src" href="/src/helper-go/internal/llm/mock.go?s=1836:1854#L25">mock.go:25</a></h3>
+<section class="godoc-decl" id="decl-Mock">
+<div class="godoc-sig">type Mock <a class="godoc-src" href="/src/helper-go/internal/llm/mock.go?s=1836:1854#L25">mock.go:25</a></div>
+<p>Mock — текстовая модель внутри процесса. Состояния нет, экземпляры безопасны для нескольких
+воркеров сразу.
+
+ <pre>type Mock struct{}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-New">
+<div class="godoc-sig">func New <a class="godoc-src" href="/src/helper-go/internal/llm/mock.go?s=1916:1932#L28">mock.go:28</a></div>
+<pre>func New() *<a href="#Mock">Mock</a></pre>
+<p>New создаёт mock-текстовую модель.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Mock.Answer">
+<div class="godoc-sig">func (*Mock) Answer <a class="godoc-src" href="/src/helper-go/internal/llm/mock.go?s=3524:3610#L53">mock.go:53</a></div>
+<pre>func (*<a href="#Mock">Mock</a>) Answer(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, question, contextText <a href="#builtin/#string">string</a>) (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Answer отвечает на вопрос по переданному тексту встречи: в ответе остаются ограниченные фрагменты
+вопроса и контекста, поэтому результат определён входом и не зависит от времени.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Mock.Summarize">
+<div class="godoc-sig">func (*Mock) Summarize <a class="godoc-src" href="/src/helper-go/internal/llm/mock.go?s=2438:2516#L34">mock.go:34</a></div>
+<pre>func (*<a href="#Mock">Mock</a>) Summarize(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, transcript <a href="#builtin/#string">string</a>) (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Summarize возвращает первую половину расшифровки. Никакого префикса не добавляется: длина результата
+обязана оставаться меньше длины входа при любом непустом тексте, а добавленная надпись её увеличила бы.
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+
+
+
+
+
+
+
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-7">
+<h2 class="pkg-title">helper-go/internal/middleware</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/middleware&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package middleware содержит обработчики общего назначения и единый конверт ответа об ошибке.
+
+ 
+ </p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-constants">Constants</a></dd>
+<dd><a href="#Auth">func Auth(tokens TokenVerifier) func(http.Handler) http.Handler</a></dd>
+<dd><a href="#Identity">func Identity(ctx context.Context) (auth.Principal, bool)</a></dd>
+<dd><a href="#Recover">func Recover(next http.Handler) http.Handler</a></dd>
+<dd><a href="#WriteError">func WriteError(w http.ResponseWriter, status int, code ErrorCode, message string) error</a></dd>
+<dd><a href="#WriteFailure">func WriteFailure(w http.ResponseWriter, status int, code ErrorCode, message string)</a></dd>
+<dd><a href="#WriteJSON">func WriteJSON(w http.ResponseWriter, status int, body any) error</a></dd>
+<dd><a href="#APIError">type APIError</a></dd>
+<dd><a href="#ErrorCode">type ErrorCode</a></dd>
+<dd><a href="#TokenVerifier">type TokenVerifier</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="Auth">func Auth <a class="godoc-src" href="/src/helper-go/internal/middleware/auth.go?s=2226:2289#L28">auth.go:28</a></h3>
+<section class="godoc-decl" id="decl-Auth">
+<div class="godoc-sig">func Auth <a class="godoc-src" href="/src/helper-go/internal/middleware/auth.go?s=2226:2289#L28">auth.go:28</a></div>
+<pre>func Auth(tokens <a href="#TokenVerifier">TokenVerifier</a>) func(<a href="#net/http/">http</a>.<a href="#net/http/#Handler">Handler</a>) <a href="#net/http/">http</a>.<a href="#net/http/#Handler">Handler</a></pre>
+<p>Auth отклоняет запрос без действующего токена доступа, а удачный дополняет контекст идентичностью.
+Middleware ставится на защищённую ветку маршрутов, поэтому проверка выполняется раньше поиска
+обработчика: неизвестный путь под префиксом отвечает 401, а не 404.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="Identity">func Identity <a class="godoc-src" href="/src/helper-go/internal/middleware/auth.go?s=3062:3119#L52">auth.go:52</a></h3>
+<section class="godoc-decl" id="decl-Identity">
+<div class="godoc-sig">func Identity <a class="godoc-src" href="/src/helper-go/internal/middleware/auth.go?s=3062:3119#L52">auth.go:52</a></div>
+<pre>func Identity(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>) (<a href="#helper-go/internal/auth/">auth</a>.<a href="#helper-go/internal/auth/#Principal">Principal</a>, <a href="#builtin/#bool">bool</a>)</pre>
+<p>Identity возвращает идентичность, которую положил middleware: обе величины — идентификатор и логин
+— отдаются одним вызовом. Без middleware результат false, отличимый от пустого значения.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="Recover">func Recover <a class="godoc-src" href="/src/helper-go/internal/middleware/recover.go?s=511:555#L3">recover.go:3</a></h3>
+<section class="godoc-decl" id="decl-Recover">
+<div class="godoc-sig">func Recover <a class="godoc-src" href="/src/helper-go/internal/middleware/recover.go?s=511:555#L3">recover.go:3</a></div>
+<pre>func Recover(next <a href="#net/http/">http</a>.<a href="#net/http/#Handler">Handler</a>) <a href="#net/http/">http</a>.<a href="#net/http/#Handler">Handler</a></pre>
+<p>Recover превращает панику обработчика в ответ 500 в общем конверте и не даёт процессу упасть.
+<p>Собственный восстановитель нужен вместо chi Recoverer: тот отдаёт пустой текст, а клиент обязан
+получать тот же конверт, что и при остальных ошибках.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</p>
+</section>
+<h3 class="godoc-group" id="WriteError">func WriteError <a class="godoc-src" href="/src/helper-go/internal/middleware/error.go?s=2444:2532#L44">error.go:44</a></h3>
+<section class="godoc-decl" id="decl-WriteError">
+<div class="godoc-sig">func WriteError <a class="godoc-src" href="/src/helper-go/internal/middleware/error.go?s=2444:2532#L44">error.go:44</a></div>
+<pre>func WriteError(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, status <a href="#builtin/#int">int</a>, code <a href="#ErrorCode">ErrorCode</a>, message <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>WriteError отправляет ответ об ошибке в общем конверте.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="WriteFailure">func WriteFailure <a class="godoc-src" href="/src/helper-go/internal/middleware/error.go?s=2937:3021#L50">error.go:50</a></h3>
+<section class="godoc-decl" id="decl-WriteFailure">
+<div class="godoc-sig">func WriteFailure <a class="godoc-src" href="/src/helper-go/internal/middleware/error.go?s=2937:3021#L50">error.go:50</a></div>
+<pre>func WriteFailure(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, status <a href="#builtin/#int">int</a>, code <a href="#ErrorCode">ErrorCode</a>, message <a href="#builtin/#string">string</a>)</pre>
+<p>WriteFailure отправляет ответ об ошибке там, где обрабатывать неудачу записи уже нечем: обработчик
+статус выбрал и вернуться ему некуда. Причина не отправить ответ остаётся в журнале.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="WriteJSON">func WriteJSON <a class="godoc-src" href="/src/helper-go/internal/middleware/error.go?s=2040:2105#L32">error.go:32</a></h3>
+<section class="godoc-decl" id="decl-WriteJSON">
+<div class="godoc-sig">func WriteJSON <a class="godoc-src" href="/src/helper-go/internal/middleware/error.go?s=2040:2105#L32">error.go:32</a></div>
+<pre>func WriteJSON(w <a href="#net/http/">http</a>.<a href="#net/http/#ResponseWriter">ResponseWriter</a>, status <a href="#builtin/#int">int</a>, body <a href="#builtin/#any">any</a>) <a href="#builtin/#error">error</a></pre>
+<p>WriteJSON отправляет ответ с телом в JSON.
+
+ 
+ 
+
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="APIError">type APIError <a class="godoc-src" href="/src/helper-go/internal/middleware/error.go?s=1883:1970#L26">error.go:26</a></h3>
+<section class="godoc-decl" id="decl-APIError">
+<div class="godoc-sig">type APIError <a class="godoc-src" href="/src/helper-go/internal/middleware/error.go?s=1883:1970#L26">error.go:26</a></div>
+<p>APIError — тело ответа об ошибке. Текст сообщения предназначен оператору, код — программе.
+
+ <pre>type APIError struct {
+ Error <a href="#builtin/#string">string</a> `json:"error"`
+ Code <a href="#ErrorCode">ErrorCode</a> `json:"code"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="ErrorCode">type ErrorCode <a class="godoc-src" href="/src/helper-go/internal/middleware/error.go?s=530:551#L6">error.go:6</a></h3>
+<section class="godoc-decl" id="decl-ErrorCode">
+<div class="godoc-sig">type ErrorCode <a class="godoc-src" href="/src/helper-go/internal/middleware/error.go?s=530:551#L6">error.go:6</a></div>
+<p>ErrorCode — тип кода ошибки, который попадает в конверт отказа.
+
+ <pre>type ErrorCode <a href="#builtin/#string">string</a></pre>
+<p>Коды ошибок API. Каждый код отдаётся хотя бы одной веткой сервиса: необслуживаемых кодов в
+проекте не заводим.
+
+ <pre>const (
+ ValidationErrorCode<a href="#ErrorCode">ErrorCode</a> = "VALIDATION_ERROR"
+ NotFoundCode<a href="#ErrorCode">ErrorCode</a> = "NOT_FOUND"
+ ServerErrorCode<a href="#ErrorCode">ErrorCode</a> = "SERVER_ERROR"
+ ServiceUnavailableCode<a href="#ErrorCode">ErrorCode</a> = "SERVICE_UNAVAILABLE"
+ AuthenticationErrorCode<a href="#ErrorCode">ErrorCode</a> = "AUTHENTICATION_ERROR"
+ ConflictCode<a href="#ErrorCode">ErrorCode</a> = "CONFLICT_ERROR"
+ // PayloadTooLargeCode отдаётся за превышение предела принятого тела: текст конверта объясняет,// какой лимит применён.PayloadTooLargeCode<a href="#ErrorCode">ErrorCode</a> = "PAYLOAD_TOO_LARGE"
+ // ForbiddenCode зарезервирован под отказ в доступе к чужому ресурсу — он появится вместе с// ресурсом, которому такой отказ можно выразить. Маршрутами этого изменения не отдаётся.ForbiddenCode<a href="#ErrorCode">ErrorCode</a> = "FORBIDDEN_ERROR"
+)</pre>
+</p>
+</p>
+</section>
+<h3 class="godoc-group" id="TokenVerifier">type TokenVerifier <a class="godoc-src" href="/src/helper-go/internal/middleware/auth.go?s=1474:1561#L18">auth.go:18</a></h3>
+<section class="godoc-decl" id="decl-TokenVerifier">
+<div class="godoc-sig">type TokenVerifier <a class="godoc-src" href="/src/helper-go/internal/middleware/auth.go?s=1474:1561#L18">auth.go:18</a></div>
+<p>TokenVerifier — узкий интерфейс потребителя: проверить токен доступа. Реализация — auth.TokenIssuer;
+о способе подписи этот пакет ничего не знает.
+
+ <pre>type TokenVerifier interface {
+ VerifyAccessToken(raw <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/auth/">auth</a>.<a href="#helper-go/internal/auth/#Principal">Principal</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-8">
+<h2 class="pkg-title">helper-go/internal/models</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/models&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package models описывает доменные сущности сервиса в форме, пригодной для сериализации.
+
+ 
+ </p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-constants">Constants</a></dd>
+<dd><a href="#Meeting">type Meeting</a></dd>
+<dd><a href="#MeetingContent">type MeetingContent</a></dd>
+<dd><a href="#MeetingListItem">type MeetingListItem</a></dd>
+<dd><a href="#MeetingMatch">type MeetingMatch</a></dd>
+<dd><a href="#MeetingMaterials">type MeetingMaterials</a></dd>
+<dd><a href="#MeetingMaterials.AnswerContext">func (m MeetingMaterials) AnswerContext() string</a></dd>
+<dd><a href="#MeetingMaterials.HasSummary">func (m MeetingMaterials) HasSummary() bool</a></dd>
+<dd><a href="#MeetingMaterials.HasTranscript">func (m MeetingMaterials) HasTranscript() bool</a></dd>
+<dd><a href="#MeetingStatus">type MeetingStatus</a></dd>
+<dd><a href="#ProcessingTask">type ProcessingTask</a></dd>
+<dd><a href="#StatusEvent">type StatusEvent</a></dd>
+<dd><a href="#Summary">type Summary</a></dd>
+<dd><a href="#Transcript">type Transcript</a></dd>
+<dd><a href="#User">type User</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="Meeting">type Meeting <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=1842:2838#L17">meeting.go:17</a></h3>
+<section class="godoc-decl" id="decl-Meeting">
+<div class="godoc-sig">type Meeting <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=1842:2838#L17">meeting.go:17</a></div>
+<p>Meeting — встреча. Строка намеренно узкая: байты принятого файла живут в MeetingContent, чтобы
+обычные выборки не переносили содержимое.
+
+ <pre>type Meeting struct {
+// ID — идентификатор встречи, назначается схемой при вставке.
+ ID <a href="#builtin/#string">string</a> `json:"id"`
+// CreatedAt — момент создания встречи по часам базы.
+ CreatedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"created_at"`
+// UserID — владелец встречи; назначается по проверенному токену, а не по данным запроса.
+ UserID <a href="#builtin/#string">string</a> `json:"user_id"`
+// SourceName — имя принятого файла после нормализации; служит подсказкой, а не путём на диске.
+ SourceName <a href="#builtin/#string">string</a> `json:"source_name"`
+// ContentType — тип содержания, объявленный отправителем и пропущенный белый списком.
+ ContentType <a href="#builtin/#string">string</a> `json:"content_type"`
+// SizeBytes — фактический размер принятых байтов.
+ SizeBytes <a href="#builtin/#int64">int64</a> `json:"size_bytes"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingContent">type MeetingContent <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=3142:3801#L34">meeting.go:34</a></h3>
+<section class="godoc-decl" id="decl-MeetingContent">
+<div class="godoc-sig">type MeetingContent <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=3142:3801#L34">meeting.go:34</a></div>
+<p>MeetingContent — принятые байты встречи. Содержимое наружу этой моделью не отдаётся: сериализация
+исключает поле, иначе выжимка или список встреч унёс бы файл целиком.
+
+ <pre>type MeetingContent struct {
+// MeetingID — встреча, которой принадлежат байты; он же первичный ключ таблицы.
+ MeetingID <a href="#builtin/#string">string</a> `json:"meeting_id"`
+// FileName — имя файла из формы, читается вместе с байтами для подписи результата mock-клиента.
+ FileName <a href="#builtin/#string">string</a> `json:"file_name"`
+// ContentType — объявленный тип содержания того же файла.
+ ContentType <a href="#builtin/#string">string</a> `json:"content_type"`
+// Payload — принятые байты файла. В JSON не попадает.
+ Payload []<a href="#builtin/#byte">byte</a> `json:"-"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingListItem">type MeetingListItem <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=765:1454#L1">meeting_views.go:1</a></h3>
+<section class="godoc-decl" id="decl-MeetingListItem">
+<div class="godoc-sig">type MeetingListItem <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=765:1454#L1">meeting_views.go:1</a></div>
+<p>MeetingListItem — строка списка встреч: идентификатор, имя файла, дата создания, текущий статус
+обработки и краткая выжимка, если она уже получена (§7 intent.md).
+
+ <pre>type MeetingListItem struct {
+// MeetingID — идентификатор встречи.
+ MeetingID <a href="#builtin/#string">string</a> `json:"meeting_id"`
+// SourceName — имя принятого файла после нормализации.
+ SourceName <a href="#builtin/#string">string</a> `json:"source_name"`
+// CreatedAt — момент создания встречи по часам базы.
+ CreatedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"created_at"`
+// Status — текущий статус задачи обработки этой встречи.
+ Status <a href="#builtin/#string">string</a> `json:"status"`
+// SummaryBody — сохранённая выжимка; пуста, пока обработка до неё не дошла.
+ SummaryBody <a href="#builtin/#string">string</a> `json:"summary"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingMatch">type MeetingMatch <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=4763:5288#L65">meeting_views.go:65</a></h3>
+<section class="godoc-decl" id="decl-MeetingMatch">
+<div class="godoc-sig">type MeetingMatch <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=4763:5288#L65">meeting_views.go:65</a></div>
+<p>MeetingMatch — встреча, в материалах которой нашлось искомое слово, и фрагмент текста вокруг его
+первого вхождения (§12 intent.md).
+
+ <pre>type MeetingMatch struct {
+// MeetingID — идентификатор найденной встречи.
+ MeetingID <a href="#builtin/#string">string</a> `json:"meeting_id"`
+// CreatedAt — момент создания встречи.
+ CreatedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"created_at"`
+// Status — текущий статус обработки.
+ Status <a href="#builtin/#string">string</a> `json:"status"`
+// Excerpt — фрагмент сохранённого текста вокруг первого вхождения искомого слова.
+ Excerpt <a href="#builtin/#string">string</a> `json:"excerpt"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingMaterials">type MeetingMaterials <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=2714:3686#L31">meeting_views.go:31</a></h3>
+<section class="godoc-decl" id="decl-MeetingMaterials">
+<div class="godoc-sig">type MeetingMaterials <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=2714:3686#L31">meeting_views.go:31</a></div>
+<p>MeetingMaterials — материалы встречи и её состояние. Одна выборка кормит и выдачу транскрипции, и
+ответ на вопрос: и там, и там нужно знать, что уже получено, а что ещё нет.
+
+ <pre>type MeetingMaterials struct {
+// MeetingID — идентификатор встречи.
+ MeetingID <a href="#builtin/#string">string</a>// Status — текущий статус задачи обработки: им же отвечает сервис, когда материалов нет.
+ Status <a href="#builtin/#string">string</a>// TranscriptBody — сохранённая транскрипция; пуста, если расшифровки нет (столбец NOT NULL,// пустое значение даёт только отсутствующая строка).
+ TranscriptBody <a href="#builtin/#string">string</a>// TranscriptProvider — реализация клиента, получившая расшифровку; пуст вместе с ней.
+ TranscriptProvider <a href="#builtin/#string">string</a>// TranscribedAt — момент сохранения расшифровки; нуль, если её нет.
+ TranscribedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a>// SummaryBody — сохранённая выжимка; пуста, если её нет.
+ SummaryBody <a href="#builtin/#string">string</a>
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-MeetingMaterials.AnswerContext">
+<div class="godoc-sig">func (MeetingMaterials) AnswerContext <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=4406:4454#L55">meeting_views.go:55</a></div>
+<pre>func (m <a href="#MeetingMaterials">MeetingMaterials</a>) AnswerContext() <a href="#builtin/#string">string</a></pre>
+<p>AnswerContext — текст, по которому текстовая модель отвечает на вопрос: выжимка как более короткий и
+показательный материал, при её отсутствии — транскрипция. Пустой ответ значит «материалов нет».
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingMaterials.HasSummary">
+<div class="godoc-sig">func (MeetingMaterials) HasSummary <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=3973:4016#L51">meeting_views.go:51</a></div>
+<pre>func (m <a href="#MeetingMaterials">MeetingMaterials</a>) HasSummary() <a href="#builtin/#bool">bool</a></pre>
+<p>HasSummary — ответ на вопрос, есть ли у встречи выжимка.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingMaterials.HasTranscript">
+<div class="godoc-sig">func (MeetingMaterials) HasTranscript <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=3795:3841#L48">meeting_views.go:48</a></div>
+<pre>func (m <a href="#MeetingMaterials">MeetingMaterials</a>) HasTranscript() <a href="#builtin/#bool">bool</a></pre>
+<p>HasTranscript — ответ на вопрос, есть ли у встречи расшифровка.
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="MeetingStatus">type MeetingStatus <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=1715:2410#L16">meeting_views.go:16</a></h3>
+<section class="godoc-decl" id="decl-MeetingStatus">
+<div class="godoc-sig">type MeetingStatus <a class="godoc-src" href="/src/helper-go/internal/models/meeting_views.go?s=1715:2410#L16">meeting_views.go:16</a></div>
+<p>MeetingStatus — состояние обработки встречи: статус задачи, даты создания встречи и последней
+перемены статуса и текст причины отказа (§7 intent.md).
+
+ <pre>type MeetingStatus struct {
+// MeetingID — идентификатор встречи.
+ MeetingID <a href="#builtin/#string">string</a> `json:"meeting_id"`
+// Status — текущий статус задачи обработки.
+ Status <a href="#builtin/#string">string</a> `json:"status"`
+// CreatedAt — момент создания встречи.
+ CreatedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"created_at"`
+// StatusChangedAt — момент последней перемены статуса задачи по часам базы.
+ StatusChangedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"status_changed_at"`
+// FailReason — текст причины отказа; пуст для всех статусов кроме TaskFailed.
+ FailReason <a href="#builtin/#string">string</a> `json:"fail_reason,omitempty"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="ProcessingTask">type ProcessingTask <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=3916:4889#L46">meeting.go:46</a></h3>
+<section class="godoc-decl" id="decl-ProcessingTask">
+<div class="godoc-sig">type ProcessingTask <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=3916:4889#L46">meeting.go:46</a></div>
+<p>ProcessingTask — задача обработки встречи; она же элемент очереди.
+
+ <pre>type ProcessingTask struct {
+// ID — идентификатор задачи, назначается схемой при вставке.
+ ID <a href="#builtin/#string">string</a> `json:"id"`
+// CreatedAt — момент постановки задачи в очередь.
+ CreatedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"created_at"`
+// UpdatedAt — момент последнего перехода статуса, по нему разбираются осиротевшие задачи.
+ UpdatedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"updated_at"`
+// MeetingID — обрабатываемая встреча; не уникален в модели, уникальность обеспечивает схема.
+ MeetingID <a href="#builtin/#string">string</a> `json:"meeting_id"`
+// Status — один из статусов этого пакета.
+ Status <a href="#builtin/#string">string</a> `json:"status"`
+// FailReason — текст причины отказа; пуст, пока задача не оказалась в TaskFailed.
+ FailReason <a href="#builtin/#string">string</a> `json:"fail_reason,omitempty"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="StatusEvent">type StatusEvent <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=6337:7112#L87">meeting.go:87</a></h3>
+<section class="godoc-decl" id="decl-StatusEvent">
+<div class="godoc-sig">type StatusEvent <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=6337:7112#L87">meeting.go:87</a></div>
+<p>StatusEvent — запись истории статусов задачи. Она неизменяема: переходы только добавляются,
+существующие записи никто не правит.
+
+ <pre>type StatusEvent struct {
+// TaskID — задача, чей статус изменился.
+ TaskID <a href="#builtin/#string">string</a> `json:"task_id"`
+// OccurredAt — момент перехода по часам базы.
+ OccurredAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"occurred_at"`
+// FromStatus — предыдущий статус; пуст у первой записи задачи.
+ FromStatus <a href="#builtin/#string">string</a> `json:"from_status,omitempty"`
+// ToStatus — новый статус.
+ ToStatus <a href="#builtin/#string">string</a> `json:"to_status"`
+// Reason — текстовое дополнение перехода: причина отказа или note об остановке.
+ Reason <a href="#builtin/#string">string</a> `json:"reason,omitempty"`
+// ID — порядковый номер записи, назначается схемой.
+ ID <a href="#builtin/#int64">int64</a> `json:"id"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="Summary">type Summary <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=5653:6101#L74">meeting.go:74</a></h3>
+<section class="godoc-decl" id="decl-Summary">
+<div class="godoc-sig">type Summary <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=5653:6101#L74">meeting.go:74</a></div>
+<p>Summary — краткая выжимка встречи; не более одной на встречу.
+
+ <pre>type Summary struct {
+// MeetingID — встреча, к которой относится выжимка.
+ MeetingID <a href="#builtin/#string">string</a> `json:"meeting_id"`
+// CreatedAt — момент записи результата.
+ CreatedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"created_at"`
+// Body — текст выжимки.
+ Body <a href="#builtin/#string">string</a> `json:"body"`
+// Provider — реализация клиента, получившая выжимку.
+ Provider <a href="#builtin/#string">string</a> `json:"provider"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="Transcript">type Transcript <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=5067:5542#L62">meeting.go:62</a></h3>
+<section class="godoc-decl" id="decl-Transcript">
+<div class="godoc-sig">type Transcript <a class="godoc-src" href="/src/helper-go/internal/models/meeting.go?s=5067:5542#L62">meeting.go:62</a></div>
+<p>Transcript — расшифровка встречи; не более одной на встречу, повторная запись перезаписывает тело.
+
+ <pre>type Transcript struct {
+// MeetingID — встреча, к которой относится расшифровка.
+ MeetingID <a href="#builtin/#string">string</a> `json:"meeting_id"`
+// CreatedAt — момент записи результата.
+ CreatedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"created_at"`
+// Body — текст расшифровки.
+ Body <a href="#builtin/#string">string</a> `json:"body"`
+// Provider — реализация клиента, получившая расшифровку.
+ Provider <a href="#builtin/#string">string</a> `json:"provider"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="User">type User <a class="godoc-src" href="/src/helper-go/internal/models/user.go?s=478:1197#L1">user.go:1</a></h3>
+<section class="godoc-decl" id="decl-User">
+<div class="godoc-sig">type User <a class="godoc-src" href="/src/helper-go/internal/models/user.go?s=478:1197#L1">user.go:1</a></div>
+<p>User — учётная запись пользователя. Идентификатор и дата создания назначаются базой, поэтому
+модель возвращается из репозитория, а не принимается от клиента.
+
+ <pre>type User struct {
+// ID — идентификатор учётной записи, назначается схемой при вставке.
+ ID <a href="#builtin/#string">string</a> `json:"id"`
+// CreatedAt — момент создания учётной записи по часам базы.
+ CreatedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"created_at"`
+// Login — логин, уникален и используется для входа.
+ Login <a href="#builtin/#string">string</a> `json:"login"`
+// PasswordHash — необратимый хеш пароля. В JSON не попадает: представление пароля не должно// покидать сервис ни в одном ответе, ни в одном журнале.
+ PasswordHash <a href="#builtin/#string">string</a> `json:"-"`
+}
+</pre>
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-9">
+<h2 class="pkg-title">helper-go/internal/pipeline</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/pipeline&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package pipeline выполняет фоновую обработку встреч: выбирает задачи из очереди в таблице задач,
+обращается к внешним клиентам и записывает результаты со сменой статуса. Горутин на задачу не
+заводится — воркеров ровно pipelineWorkers, каждый берёт следующую задачу после текущей (§13 intent.md).
+
+ 
+ </p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-variables">Variables</a></dd>
+<dd><a href="#ContentReader">type ContentReader</a></dd>
+<dd><a href="#Dependencies">type Dependencies</a></dd>
+<dd><a href="#Limits">type Limits</a></dd>
+<dd><a href="#Defaults">func Defaults() Limits</a></dd>
+<dd><a href="#Pool">type Pool</a></dd>
+<dd><a href="#New">func New(deps Dependencies) (*Pool, error)</a></dd>
+<dd><a href="#Pool.Run">func (p *Pool) Run(ctx context.Context) error</a></dd>
+<dd><a href="#Pool.Stop">func (p *Pool) Stop(ctx context.Context) error</a></dd>
+<dd><a href="#Pool.Sweep">func (p *Pool) Sweep() error</a></dd>
+<dd><a href="#Pool.SweepOrphans">func (p *Pool) SweepOrphans() error</a></dd>
+<dd><a href="#TaskStore">type TaskStore</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="ContentReader">type ContentReader <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=8664:8785#L140">pipeline.go:140</a></h3>
+<section class="godoc-decl" id="decl-ContentReader">
+<div class="godoc-sig">type ContentReader <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=8664:8785#L140">pipeline.go:140</a></div>
+<p>ContentReader — чтение принятого содержимого встречи для распознавания.
+
+ <pre>type ContentReader interface {
+ ContentForMeeting(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingContent">MeetingContent</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="Dependencies">type Dependencies <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=9251:9475#L147">pipeline.go:147</a></h3>
+<section class="godoc-decl" id="decl-Dependencies">
+<div class="godoc-sig">type Dependencies <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=9251:9475#L147">pipeline.go:147</a></div>
+<p>Dependencies — зависимости конвейера. Имена провайдеров передаются значениями настроек: они попадают
+в поле provider записей, а реализация клиентов конвейеру не известна. Нулевой Limits означает
+продуктовые значения по умолчанию; проверки задают лимиты явно.
+
+ <pre>type Dependencies struct {
+ Tasks <a href="#TaskStore">TaskStore</a> Content <a href="#ContentReader">ContentReader</a> Speech <a href="#helper-go/internal/service/">service</a>.<a href="#helper-go/internal/service/#SpeechClient">SpeechClient</a> LLM <a href="#helper-go/internal/service/">service</a>.<a href="#helper-go/internal/service/#LLMClient">LLMClient</a> SpeechProvider <a href="#builtin/#string">string</a> LLMProvider <a href="#builtin/#string">string</a> Limits <a href="#Limits">Limits</a>
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="Limits">type Limits <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=4080:5074#L50">pipeline.go:50</a></h3>
+<section class="godoc-decl" id="decl-Limits">
+<div class="godoc-sig">type Limits <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=4080:5074#L50">pipeline.go:50</a></div>
+<p>Limits — ограничения исполнения одного конвейера. Настройки сервиса их не задают: продуктовые
+значения остаются константами пакета, а проверки получают собственные бюджеты — иначе конкурентное
+поведение (одновременность, дедлайны, исход остановки) подтвердить было бы нельзя (design D4).
+Нулевое поле означает значение по умолчанию.
+
+ <pre>type Limits struct {
+// Workers — число воркеров.
+ Workers <a href="#builtin/#int">int</a>// PollInterval — пауза поллера при пустой очереди.
+ PollInterval <a href="#time/">time</a>.<a href="#time/#Duration">Duration</a>// Task — ограничение разбора одной задачи целиком.
+ Task <a href="#time/">time</a>.<a href="#time/#Duration">Duration</a>// SpeechCall и LLMCall — ограничения отдельных обращений к клиентам.
+ SpeechCall <a href="#time/">time</a>.<a href="#time/#Duration">Duration</a> LLMCall <a href="#time/">time</a>.<a href="#time/#Duration">Duration</a>// Drain — ожидание дозавершения взятых задач при остановке, Sweep — бюджет разбора незавершённых.
+ Drain <a href="#time/">time</a>.<a href="#time/#Duration">Duration</a> Sweep <a href="#time/">time</a>.<a href="#time/#Duration">Duration</a>// FailureWrite — запись отказа после отмены контекста задачи.
+ FailureWrite <a href="#time/">time</a>.<a href="#time/#Duration">Duration</a>// StaleAge — возраст задачи в рабочем статусе, после которого она считается осиротевшей.
+ StaleAge <a href="#time/">time</a>.<a href="#time/#Duration">Duration</a>
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-Defaults">
+<div class="godoc-sig">func Defaults <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=5249:5271#L70">pipeline.go:70</a></div>
+<pre>func Defaults() <a href="#Limits">Limits</a></pre>
+<p>Defaults возвращают продуктовые ограничения — те же значения, что действовали до появления шва.
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="Pool">type Pool <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=9897:10183#L161">pipeline.go:161</a></h3>
+<section class="godoc-decl" id="decl-Pool">
+<div class="godoc-sig">type Pool <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=9897:10183#L161">pipeline.go:161</a></div>
+<p>Pool — пул воркеров конвейера.
+<p>Работа воркеров живёт на контексте, независимом от сигнала остановки: спека требует дождаться
+выполняющиеся разборы, а не оборвать их. Остановка закрывает gate — он прекращает выбор новых задач.
+
+ <pre>type Pool struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</p>
+</section>
+<section class="godoc-method" id="decl-New">
+<div class="godoc-sig">func New <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=10536:10578#L179">pipeline.go:179</a></div>
+<pre>func New(deps <a href="#Dependencies">Dependencies</a>) (*<a href="#Pool">Pool</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>New собирает конвейер над переданными зависимостями. Пустое имя провайдера отвергается: оно попало бы
+в столбец provider NOT NULL и превратилось бы в ошибку базы во время обработки, а не при старте.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Pool.Run">
+<div class="godoc-sig">func (*Pool) Run <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=12327:12372#L208">pipeline.go:208</a></div>
+<pre>func (p *<a href="#Pool">Pool</a>) Run(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>) <a href="#builtin/#error">error</a></pre>
+<p>Run поднимает ограниченное число воркеров и работает до отмены или неустранимой ошибки. Вызывается
+отдельной горутиной процесса; ошибкой считается только собственный сбой конвейера.
+<p>Контекст воркеров отвязывается от отмены вызывающего контекста: сигнал остановки не должен обрывать
+начатый разбор — для этого есть фаза ожидания (Stop) и фаза разбора незавершённого (Sweep). Отмена
+исходного контекста по-прежнему ограничивает срок жизни конвейера через лимит задачи каждого разбора.
+<p>Запуск после остановки ничего не делает и завершается сразу: воркеры не должны успеть забрать задачу,
+когда процесс уже сворачивается (иначе горутина запуска висела бы вечно — контекст воркеров от сигнала
+не отменяется).
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</p>
+</p>
+</section>
+<section class="godoc-method" id="decl-Pool.Stop">
+<div class="godoc-sig">func (*Pool) Stop <a class="godoc-src" href="/src/helper-go/internal/pipeline/stop.go?s=1048:1094#L10">stop.go:10</a></div>
+<pre>func (p *<a href="#Pool">Pool</a>) Stop(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>) <a href="#builtin/#error">error</a></pre>
+<p>Stop прекращает выбор новых задач и дожидается выполняющихся разборов в пределах лимита ожидания.
+Начатый разбор не обрывается: спека требует его дождаться, а не прервать (meeting-processing).
+<p>Если ожидание вышло за лимит, воркеры всё же отменяются — висеть после начала остановки они не
+должны, — а незавершённые задачи разбираются следующим шагом. Состояние от этого не становится
+несогласованным: ошибка говорит только о том, что ожидания не хватило. Незапущенный конвейер
+останавливается без ожидания.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</p>
+</section>
+<section class="godoc-method" id="decl-Pool.Sweep">
+<div class="godoc-sig">func (*Pool) Sweep <a class="godoc-src" href="/src/helper-go/internal/pipeline/stop.go?s=3682:3710#L73">stop.go:73</a></div>
+<pre>func (p *<a href="#Pool">Pool</a>) Sweep() <a href="#builtin/#error">error</a></pre>
+<p>Sweep приводит забранные этим процессом незавершённые задачи к согласованному состоянию — отказу с
+текстом об остановке. Контекст берётся заново с бюджетом разбора: контекст плана остановки к этому
+моменту уже может быть отменён, а запись состояния состояться обязана (design D8).
+<p>Метод идемпотентен: разбор убирает задачи из перечня незавершённых, повторный вызов обращений к базе не
+делает, а переходы в хранилище условные.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</p>
+</section>
+<section class="godoc-method" id="decl-Pool.SweepOrphans">
+<div class="godoc-sig">func (*Pool) SweepOrphans <a class="godoc-src" href="/src/helper-go/internal/pipeline/stop.go?s=4769:4804#L99">stop.go:99</a></div>
+<pre>func (p *<a href="#Pool">Pool</a>) SweepOrphans() <a href="#builtin/#error">error</a></pre>
+<p>SweepOrphans разбирает задачи, оставленные в рабочем статусе старше лимита осиротевания — например после
+падения процесса, который их забрал. Задачи моложе порога не затрагиваются: они ещё выполняются.
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="TaskStore">type TaskStore <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=7992:8536#L129">pipeline.go:129</a></h3>
+<section class="godoc-decl" id="decl-TaskStore">
+<div class="godoc-sig">type TaskStore <a class="godoc-src" href="/src/helper-go/internal/pipeline/pipeline.go?s=7992:8536#L129">pipeline.go:129</a></div>
+<p>TaskStore — то, что конвейеру нужно от хранилища задач: выбор следующей задачи, переходы вместе с
+результатом и разбор незавершённых. Интерфейс объявлен у потребителя, реализация — repository.Tasks.
+
+ <pre>type TaskStore interface {
+ ClaimNext(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#ProcessingTask">ProcessingTask</a>, <a href="#builtin/#bool">bool</a>, <a href="#builtin/#error">error</a>)
+ SaveTranscript(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, taskID, meetingID, body, provider <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a>
+ SaveSummary(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, taskID, meetingID, body, provider <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a>
+ Complete(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, taskID <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a>
+ MarkFailed(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, taskID, reason <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a>
+ MarkInterrupted(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, ids []<a href="#builtin/#string">string</a>, reason <a href="#builtin/#string">string</a>) (<a href="#builtin/#int">int</a>, <a href="#builtin/#error">error</a>)
+ InterruptStale(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, olderThan <a href="#time/">time</a>.<a href="#time/#Time">Time</a>, reason <a href="#builtin/#string">string</a>) (<a href="#builtin/#int">int</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-10">
+<h2 class="pkg-title">helper-go/internal/repository</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/repository&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package repository содержит доступ к данным. Операторы языка запросов живут только здесь:
+слои сервиса и обработчиков работают с доменной моделью и ошибками этого пакета, а не со
+строками запросов и кодами PostgreSQL.
+
+ 
+ </p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-variables">Variables</a></dd>
+<dd><a href="#Meetings">type Meetings</a></dd>
+<dd><a href="#NewMeetings">func NewMeetings(db *sql.DB) *Meetings</a></dd>
+<dd><a href="#Meetings.ByIDForUser">func (r *Meetings) ByIDForUser(ctx context.Context, meetingID, userID string) (models.Meeting, error)</a></dd>
+<dd><a href="#Meetings.ContentForMeeting">func (r *Meetings) ContentForMeeting(ctx context.Context, meetingID string) (models.MeetingContent, error)</a></dd>
+<dd><a href="#Meetings.CreateWithContentAndTask">func (r *Meetings) CreateWithContentAndTask(ctx context.Context, userID, sourceName, contentType string, payload []byte) (models.Meeting, models.ProcessingTask, error)</a></dd>
+<dd><a href="#Meetings.DeleteForUser">func (r *Meetings) DeleteForUser(ctx context.Context, meetingID, userID string) error</a></dd>
+<dd><a href="#Meetings.ListForUser">func (r *Meetings) ListForUser(ctx context.Context, userID string, limit int) ([]models.MeetingListItem, error)</a></dd>
+<dd><a href="#Meetings.MaterialsForUser">func (r *Meetings) MaterialsForUser(ctx context.Context, meetingID, userID string) (models.MeetingMaterials, error)</a></dd>
+<dd><a href="#Meetings.SearchForUser">func (r *Meetings) SearchForUser(ctx context.Context, userID, keyword string, limit int) ([]models.MeetingMatch, error)</a></dd>
+<dd><a href="#Meetings.StatusForUser">func (r *Meetings) StatusForUser(ctx context.Context, meetingID, userID string) (models.MeetingStatus, error)</a></dd>
+<dd><a href="#Tasks">type Tasks</a></dd>
+<dd><a href="#NewTasks">func NewTasks(db *sql.DB) *Tasks</a></dd>
+<dd><a href="#Tasks.ClaimNext">func (r *Tasks) ClaimNext(ctx context.Context) (models.ProcessingTask, bool, error)</a></dd>
+<dd><a href="#Tasks.Complete">func (r *Tasks) Complete(ctx context.Context, taskID string) error</a></dd>
+<dd><a href="#Tasks.InterruptStale">func (r *Tasks) InterruptStale(ctx context.Context, olderThan time.Time, reason string) (int, error)</a></dd>
+<dd><a href="#Tasks.MarkFailed">func (r *Tasks) MarkFailed(ctx context.Context, taskID, reason string) error</a></dd>
+<dd><a href="#Tasks.MarkInterrupted">func (r *Tasks) MarkInterrupted(ctx context.Context, ids []string, reason string) (int, error)</a></dd>
+<dd><a href="#Tasks.RetryForMeeting">func (r *Tasks) RetryForMeeting(ctx context.Context, meetingID, userID string) (models.ProcessingTask, bool, error)</a></dd>
+<dd><a href="#Tasks.SaveSummary">func (r *Tasks) SaveSummary(ctx context.Context, taskID, meetingID, body, provider string) error</a></dd>
+<dd><a href="#Tasks.SaveTranscript">func (r *Tasks) SaveTranscript(ctx context.Context, taskID, meetingID, body, provider string) error</a></dd>
+<dd><a href="#Users">type Users</a></dd>
+<dd><a href="#NewUsers">func NewUsers(db *sql.DB) *Users</a></dd>
+<dd><a href="#Users.ByID">func (r *Users) ByID(ctx context.Context, id string) (models.User, error)</a></dd>
+<dd><a href="#Users.ByLogin">func (r *Users) ByLogin(ctx context.Context, login string) (models.User, error)</a></dd>
+<dd><a href="#Users.Create">func (r *Users) Create(ctx context.Context, login, hash string) (string, error)</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="Meetings">type Meetings <a class="godoc-src" href="/src/helper-go/internal/repository/meetings.go?s=2330:2366#L37">meetings.go:37</a></h3>
+<section class="godoc-decl" id="decl-Meetings">
+<div class="godoc-sig">type Meetings <a class="godoc-src" href="/src/helper-go/internal/repository/meetings.go?s=2330:2366#L37">meetings.go:37</a></div>
+<p>Meetings — доступ к встречам. Пул соединений остаётся внутри пакета.
+
+ <pre>type Meetings struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-NewMeetings">
+<div class="godoc-sig">func NewMeetings <a class="godoc-src" href="/src/helper-go/internal/repository/meetings.go?s=2475:2513#L42">meetings.go:42</a></div>
+<pre>func NewMeetings(db *<a href="#database/sql/">sql</a>.<a href="#database/sql/#DB">DB</a>) *<a href="#Meetings">Meetings</a></pre>
+<p>NewMeetings создаёт доступ к встречам поверх пула соединений.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Meetings.ByIDForUser">
+<div class="godoc-sig">func (*Meetings) ByIDForUser <a class="godoc-src" href="/src/helper-go/internal/repository/meetings.go?s=5244:5345#L92">meetings.go:92</a></div>
+<pre>func (r *<a href="#Meetings">Meetings</a>) ByIDForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#Meeting">Meeting</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>ByIDForUser читает встречу её владельца. Чужая встреча и неизвестная отдаются одной ошибкой, чтобы
+по ответу нельзя было узнать, существует ли встреча у другого пользователя (design D9).
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Meetings.ContentForMeeting">
+<div class="godoc-sig">func (*Meetings) ContentForMeeting <a class="godoc-src" href="/src/helper-go/internal/repository/meetings.go?s=6183:6289#L109">meetings.go:109</a></div>
+<pre>func (r *<a href="#Meetings">Meetings</a>) ContentForMeeting(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingContent">MeetingContent</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>ContentForMeeting читает байты встречи для конвейера вместе с именем и объявленным типом: mock-клиент
+подписывает ими результат, поэтому чтение содержимого отдельно от подписи невозможно.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Meetings.CreateWithContentAndTask">
+<div class="godoc-sig">func (*Meetings) CreateWithContentAndTask <a class="godoc-src" href="/src/helper-go/internal/repository/meetings.go?s=3006:3179#L49">meetings.go:49</a></div>
+<pre>func (r *<a href="#Meetings">Meetings</a>) CreateWithContentAndTask(
+ ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>,
+ userID, sourceName, contentType <a href="#builtin/#string">string</a>,
+ payload []<a href="#builtin/#byte">byte</a>,
+) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#Meeting">Meeting</a>, <a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#ProcessingTask">ProcessingTask</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>CreateWithContentAndTask заводит встречу, её содержимое и задачу обработки одной транзакцией и
+возвращает оба назначенных базой идентификатора. Любая неудача откатывает всё изменение целиком:
+ни строки встречи без задачи, ни байтов без встречи не остаётся.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Meetings.DeleteForUser">
+<div class="godoc-sig">func (*Meetings) DeleteForUser <a class="godoc-src" href="/src/helper-go/internal/repository/meeting_queries.go?s=11102:11187#L188">meeting_queries.go:188</a></div>
+<pre>func (r *<a href="#Meetings">Meetings</a>) DeleteForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>DeleteForUser удаляет встречу её владельца вместе со всеми связанными записями. Нуль затронутых
+строк означает «такой встречи у этого пользователя нет» — чужая встреча и неизвестная отдаются
+одинаково.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Meetings.ListForUser">
+<div class="godoc-sig">func (*Meetings) ListForUser <a class="godoc-src" href="/src/helper-go/internal/repository/meeting_queries.go?s=6426:6537#L89">meeting_queries.go:89</a></div>
+<pre>func (r *<a href="#Meetings">Meetings</a>) ListForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, userID <a href="#builtin/#string">string</a>, limit <a href="#builtin/#int">int</a>) ([]<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingListItem">MeetingListItem</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>ListForUser читает встречи автора токена от новой к старой, не больше limit штук, вместе с текущим
+статусом и выжимкой, если она уже получена (§7 intent.md). Пустой список — обычное состояние
+нового пользователя, а не ошибка.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Meetings.MaterialsForUser">
+<div class="godoc-sig">func (*Meetings) MaterialsForUser <a class="godoc-src" href="/src/helper-go/internal/repository/meeting_queries.go?s=8613:8728#L133">meeting_queries.go:133</a></div>
+<pre>func (r *<a href="#Meetings">Meetings</a>) MaterialsForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingMaterials">MeetingMaterials</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>MaterialsForUser читает сохранённые материалы встречи вместе с её статусом: одна выборка кормит и
+выдачу транскрипции, и ответ на вопрос. Пустое тело означает отсутствие записи — столбцы `body`
+объявлены `NOT NULL`, поэтому пустоту даёт только отсутствующая строка результата.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Meetings.SearchForUser">
+<div class="godoc-sig">func (*Meetings) SearchForUser <a class="godoc-src" href="/src/helper-go/internal/repository/meeting_queries.go?s=9778:9897#L156">meeting_queries.go:156</a></div>
+<pre>func (r *<a href="#Meetings">Meetings</a>) SearchForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, userID, keyword <a href="#builtin/#string">string</a>, limit <a href="#builtin/#int">int</a>) ([]<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingMatch">MeetingMatch</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>SearchForUser ищет по встречам автора токена регистронезависимым вхождением слова в транскрипцию и
+выжимку (§12 intent.md). В шаблон значение идёт экранированным, а в вычисление позиции — как есть:
+подстановки пользователю не разрешаются, а позиция обязана искать именно введённые символы.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Meetings.StatusForUser">
+<div class="godoc-sig">func (*Meetings) StatusForUser <a class="godoc-src" href="/src/helper-go/internal/repository/meeting_queries.go?s=7651:7760#L118">meeting_queries.go:118</a></div>
+<pre>func (r *<a href="#Meetings">Meetings</a>) StatusForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingStatus">MeetingStatus</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>StatusForUser читает состояние обработки встречи её владельцем: статус задачи, дату создания
+встречи, дату последней перемены статуса и причину отказа, если он был (§7 intent.md).
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="Tasks">type Tasks <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=4672:4705#L72">tasks.go:72</a></h3>
+<section class="godoc-decl" id="decl-Tasks">
+<div class="godoc-sig">type Tasks <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=4672:4705#L72">tasks.go:72</a></div>
+<p>Tasks — доступ к задачам обработки: очередь, переходы статусов и разбор незавершённых.
+
+ <pre>type Tasks struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-NewTasks">
+<div class="godoc-sig">func NewTasks <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=4809:4841#L77">tasks.go:77</a></div>
+<pre>func NewTasks(db *<a href="#database/sql/">sql</a>.<a href="#database/sql/#DB">DB</a>) *<a href="#Tasks">Tasks</a></pre>
+<p>NewTasks создаёт доступ к задачам поверх пула соединений.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Tasks.ClaimNext">
+<div class="godoc-sig">func (*Tasks) ClaimNext <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=5370:5453#L84">tasks.go:84</a></div>
+<pre>func (r *<a href="#Tasks">Tasks</a>) ClaimNext(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#ProcessingTask">ProcessingTask</a>, <a href="#builtin/#bool">bool</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>ClaimNext забирает следующую задачу: выбирает первую из очереди со блокировкой, переводит её в
+обработку и пишет запись истории — всё одной транзакцией, поэтому «задача в обработке, но без
+истории» невозможна. Второй возврат означает пустую очередь и ошибкой не является.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Tasks.Complete">
+<div class="godoc-sig">func (*Tasks) Complete <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=8361:8427#L141">tasks.go:141</a></div>
+<pre>func (r *<a href="#Tasks">Tasks</a>) Complete(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, taskID <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>Complete завершает обработку: переход возможен только из статуса выжимки, поэтому «задача
+завершена без выжимки» не получается ни при каком порядке вызовов.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Tasks.InterruptStale">
+<div class="godoc-sig">func (*Tasks) InterruptStale <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=10280:10380#L173">tasks.go:173</a></div>
+<pre>func (r *<a href="#Tasks">Tasks</a>) InterruptStale(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, olderThan <a href="#time/">time</a>.<a href="#time/#Time">Time</a>, reason <a href="#builtin/#string">string</a>) (<a href="#builtin/#int">int</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>InterruptStale разбирает осиротевшие задачи — оставленные в рабочем статусе старше порога, например
+после падения процесса. Возвращает число переведённых задач.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Tasks.MarkFailed">
+<div class="godoc-sig">func (*Tasks) MarkFailed <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=8914:8990#L147">tasks.go:147</a></div>
+<pre>func (r *<a href="#Tasks">Tasks</a>) MarkFailed(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, taskID, reason <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>MarkFailed отказывает задаче с текстом причины. Предыдущий статус берётся из строки задачи, поэтому
+история содержит настоящий переход, а попытка отказать завершённой задаче отдаётся различимой ошибкой.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Tasks.MarkInterrupted">
+<div class="godoc-sig">func (*Tasks) MarkInterrupted <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=9774:9868#L163">tasks.go:163</a></div>
+<pre>func (r *<a href="#Tasks">Tasks</a>) MarkInterrupted(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, ids []<a href="#builtin/#string">string</a>, reason <a href="#builtin/#string">string</a>) (<a href="#builtin/#int">int</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>MarkInterrupted приводит к согласованному состоянию задачи, забранные этим процессом: каждая из них
+переходит в отказ с текстом об остановке. Часть списка могла завершиться сама — она не затрагивается,
+поэтому отсутствующая задача ошибкой не считается; возвращается число переведённых задач.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Tasks.RetryForMeeting">
+<div class="godoc-sig">func (*Tasks) RetryForMeeting <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=11262:11377#L182">tasks.go:182</a></div>
+<pre>func (r *<a href="#Tasks">Tasks</a>) RetryForMeeting(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#ProcessingTask">ProcessingTask</a>, <a href="#builtin/#bool">bool</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>RetryForMeeting возвращает завершённую ошибкой задачу в очередь по запросу пользователя (§7):
+переход «failed → created» с очисткой причины и запись истории выполняются одной транзакцией,
+поэтому задача не может оказаться в очереди без объяснения в истории. Второй возврат различает
+«повтор не требуется»: задача не в отказе либо её нет у этого пользователя — и то и другое отдаётся
+одинаково, чтобы по ответу нельзя было узнать о чужих данных.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Tasks.SaveSummary">
+<div class="godoc-sig">func (*Tasks) SaveSummary <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=7731:7827#L132">tasks.go:132</a></div>
+<pre>func (r *<a href="#Tasks">Tasks</a>) SaveSummary(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, taskID, meetingID, body, provider <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>SaveSummary сохраняет выжимку и переводит задачу в следующий статус одной транзакцией.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Tasks.SaveTranscript">
+<div class="godoc-sig">func (*Tasks) SaveTranscript <a class="godoc-src" href="/src/helper-go/internal/repository/tasks.go?s=7228:7327#L124">tasks.go:124</a></div>
+<pre>func (r *<a href="#Tasks">Tasks</a>) SaveTranscript(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, taskID, meetingID, body, provider <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>SaveTranscript сохраняет расшифровку и переводит задачу в следующий статус одной транзакцией.
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="Users">type Users <a class="godoc-src" href="/src/helper-go/internal/repository/users.go?s=1924:1957#L26">users.go:26</a></h3>
+<section class="godoc-decl" id="decl-Users">
+<div class="godoc-sig">type Users <a class="godoc-src" href="/src/helper-go/internal/repository/users.go?s=1924:1957#L26">users.go:26</a></div>
+<p>Users — доступ к учётным записям. Соединение передаётся в конструктор и наружу не отдаётся:
+получить *sql.DB из этого пакета нельзя, поэтому за его пределы не уходит ни один запрос.
+
+ <pre>type Users struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-NewUsers">
+<div class="godoc-sig">func NewUsers <a class="godoc-src" href="/src/helper-go/internal/repository/users.go?s=2076:2108#L31">users.go:31</a></div>
+<pre>func NewUsers(db *<a href="#database/sql/">sql</a>.<a href="#database/sql/#DB">DB</a>) *<a href="#Users">Users</a></pre>
+<p>NewUsers создаёт доступ к учётным записям поверх пула соединений.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Users.ByID">
+<div class="godoc-sig">func (*Users) ByID <a class="godoc-src" href="/src/helper-go/internal/repository/users.go?s=3402:3475#L58">users.go:58</a></div>
+<pre>func (r *<a href="#Users">Users</a>) ByID(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, id <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#User">User</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>ByID читает учётную запись по идентификатору из проверенного токена.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Users.ByLogin">
+<div class="godoc-sig">func (*Users) ByLogin <a class="godoc-src" href="/src/helper-go/internal/repository/users.go?s=3142:3221#L53">users.go:53</a></div>
+<pre>func (r *<a href="#Users">Users</a>) ByLogin(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, login <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#User">User</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>ByLogin читает учётную запись по логину — единственному способу входа.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Users.Create">
+<div class="godoc-sig">func (*Users) Create <a class="godoc-src" href="/src/helper-go/internal/repository/users.go?s=2584:2663#L38">users.go:38</a></div>
+<pre>func (r *<a href="#Users">Users</a>) Create(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, login, hash <a href="#builtin/#string">string</a>) (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Create добавляет учётную запись и возвращает назначенный базой идентификатор. Занятый логин
+отдаётся как ErrLoginTaken: уникальность обеспечивает схема, а не проверка «прочитать и вставить»,
+которая на параллельных запросах превращается в гонку.
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+
+
+
+
+
+
+
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-11">
+<h2 class="pkg-title">helper-go/internal/service</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/service&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package service содержит прикладные правила сервиса. Зависимости слой описывает узкими
+интерфейсами у себя и получает их в конструкторе: ни SQL, ни способа подписи токенов он не видит.
+
+ 
+ </p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-variables">Variables</a></dd>
+<dd><a href="#Auth">type Auth</a></dd>
+<dd><a href="#NewAuth">func NewAuth(users UserStorage, tokens Tokens) *Auth</a></dd>
+<dd><a href="#Auth.Account">func (a *Auth) Account(ctx context.Context, id string) (models.User, error)</a></dd>
+<dd><a href="#Auth.Login">func (a *Auth) Login(ctx context.Context, login, password string) (Session, error)</a></dd>
+<dd><a href="#Auth.Logout">func (*Auth) Logout() error</a></dd>
+<dd><a href="#Auth.Refresh">func (a *Auth) Refresh(_ context.Context, refreshToken string) (Session, error)</a></dd>
+<dd><a href="#Auth.Register">func (a *Auth) Register(ctx context.Context, login, password string) (Session, error)</a></dd>
+<dd><a href="#LLMClient">type LLMClient</a></dd>
+<dd><a href="#MeetingAnswer">type MeetingAnswer</a></dd>
+<dd><a href="#MeetingDeleter">type MeetingDeleter</a></dd>
+<dd><a href="#MeetingList">type MeetingList</a></dd>
+<dd><a href="#MeetingMatches">type MeetingMatches</a></dd>
+<dd><a href="#MeetingQueries">type MeetingQueries</a></dd>
+<dd><a href="#NewMeetingQueries">func NewMeetingQueries(meetings MeetingReader, deleter MeetingDeleter, tasks TaskRetryer, llm LLMClient) *MeetingQueries</a></dd>
+<dd><a href="#MeetingQueries.Delete">func (q *MeetingQueries) Delete(ctx context.Context, meetingID, userID string) error</a></dd>
+<dd><a href="#MeetingQueries.Find">func (q *MeetingQueries) Find(ctx context.Context, userID, keyword string) (MeetingMatches, error)</a></dd>
+<dd><a href="#MeetingQueries.List">func (q *MeetingQueries) List(ctx context.Context, userID string) (MeetingList, error)</a></dd>
+<dd><a href="#MeetingQueries.Question">func (q *MeetingQueries) Question(ctx context.Context, meetingID, userID, question string) (MeetingAnswer, error)</a></dd>
+<dd><a href="#MeetingQueries.Retry">func (q *MeetingQueries) Retry(ctx context.Context, meetingID, userID string) (MeetingRetry, error)</a></dd>
+<dd><a href="#MeetingQueries.Status">func (q *MeetingQueries) Status(ctx context.Context, meetingID, userID string) (models.MeetingStatus, error)</a></dd>
+<dd><a href="#MeetingQueries.Transcript">func (q *MeetingQueries) Transcript(ctx context.Context, meetingID, userID string) (MeetingTranscript, error)</a></dd>
+<dd><a href="#MeetingReader">type MeetingReader</a></dd>
+<dd><a href="#MeetingRetry">type MeetingRetry</a></dd>
+<dd><a href="#MeetingTranscript">type MeetingTranscript</a></dd>
+<dd><a href="#Session">type Session</a></dd>
+<dd><a href="#SpeechClient">type SpeechClient</a></dd>
+<dd><a href="#TaskRetryer">type TaskRetryer</a></dd>
+<dd><a href="#Tokens">type Tokens</a></dd>
+<dd><a href="#UserStorage">type UserStorage</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="Auth">type Auth <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=4433:4488#L66">auth.go:66</a></h3>
+<section class="godoc-decl" id="decl-Auth">
+<div class="godoc-sig">type Auth <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=4433:4488#L66">auth.go:66</a></div>
+<p>Auth — сервис правил аутентификации.
+
+ <pre>type Auth struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-NewAuth">
+<div class="godoc-sig">func NewAuth <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=4597:4649#L72">auth.go:72</a></div>
+<pre>func NewAuth(users <a href="#UserStorage">UserStorage</a>, tokens <a href="#Tokens">Tokens</a>) *<a href="#Auth">Auth</a></pre>
+<p>NewAuth собирает сервис над хранилищем и издателем токенов.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Auth.Account">
+<div class="godoc-sig">func (*Auth) Account <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=9025:9100#L157">auth.go:157</a></div>
+<pre>func (a *<a href="#Auth">Auth</a>) Account(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, id <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#User">User</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Account читает учётную запись по идентификатору из проверенного токена. Идентификатор, присланный
+клиентом в теле или строке запроса, сюда не попадает: источником идентичности служит токен.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Auth.Login">
+<div class="godoc-sig">func (*Auth) Login <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=6171:6253#L107">auth.go:107</a></div>
+<pre>func (a *<a href="#Auth">Auth</a>) Login(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, login, password <a href="#builtin/#string">string</a>) (<a href="#Session">Session</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Login проверяет пароль и выдаёт пару токенов. Отказ одинаков для неизвестного логина и неверного
+пароля — одним значением ошибки и одной стоимостью проверки.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Auth.Logout">
+<div class="godoc-sig">func (*Auth) Logout <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=9997:10024#L174">auth.go:174</a></div>
+<pre>func (*<a href="#Auth">Auth</a>) Logout() <a href="#builtin/#error">error</a></pre>
+<p>Logout существует ради маршрута и честного описания поведения: серверных действий у выхода нет.
+Выданный токен доступа остаётся действительным до конца accessTTL — отзыв потребовал бы состояния
+и оформляется отдельным изменением (design D11).
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Auth.Refresh">
+<div class="godoc-sig">func (*Auth) Refresh <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=8127:8206#L141">auth.go:141</a></div>
+<pre>func (a *<a href="#Auth">Auth</a>) Refresh(_ <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, refreshToken <a href="#builtin/#string">string</a>) (<a href="#Session">Session</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Refresh меняет пару токенов по обновляющему токену. Хранилище не читается: назначение и срок
+заверены подписью, поэтому обновление не отличает удалённую позже учётную запись — окно равно
+сроку обновляющего токена (design D10). Прежняя пара остаётся принимаемой до истечения своего
+срока: множеств отзыва нет (design D11).
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Auth.Register">
+<div class="godoc-sig">func (*Auth) Register <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=4977:5062#L78">auth.go:78</a></div>
+<pre>func (a *<a href="#Auth">Auth</a>) Register(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, login, password <a href="#builtin/#string">string</a>) (<a href="#Session">Session</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Register создаёт учётную запись и выдаёт пару токенов. Пароль не покидает сервис: в хранилище
+уходит только хеш, в ответ — идентификатор, логин и токены.
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="LLMClient">type LLMClient <a class="godoc-src" href="/src/helper-go/internal/service/clients.go?s=1489:1856#L8">clients.go:8</a></h3>
+<section class="godoc-decl" id="decl-LLMClient">
+<div class="godoc-sig">type LLMClient <a class="godoc-src" href="/src/helper-go/internal/service/clients.go?s=1489:1856#L8">clients.go:8</a></div>
+<p>LLMClient — то, что обработке задачи и будущему `chat` нужно от текстовой модели. Метод ответа на
+вопрос заводится здесь: тот же путь, которым выборки будут отдавать вопросы по встрече.
+
+ <pre>type LLMClient interface {
+ // Summarize возвращает краткую выжимку по расшифровке.
+ Summarize(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, transcript <a href="#builtin/#string">string</a>) (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)
+ // Answer отвечает на вопрос по переданному тексту встречи.
+ Answer(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, question, contextText <a href="#builtin/#string">string</a>) (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingAnswer">type MeetingAnswer <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=5079:5180#L81">meeting_queries.go:81</a></h3>
+<section class="godoc-decl" id="decl-MeetingAnswer">
+<div class="godoc-sig">type MeetingAnswer <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=5079:5180#L81">meeting_queries.go:81</a></div>
+<p>MeetingAnswer — ответ на вопрос о встрече. Ни вопрос, ни ответ не сохраняются (design D6).
+
+ <pre>type MeetingAnswer struct {
+ MeetingID <a href="#builtin/#string">string</a> `json:"meeting_id"`
+ Answer <a href="#builtin/#string">string</a> `json:"answer"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingDeleter">type MeetingDeleter <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=2731:2832#L39">meeting_queries.go:39</a></h3>
+<section class="godoc-decl" id="decl-MeetingDeleter">
+<div class="godoc-sig">type MeetingDeleter <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=2731:2832#L39">meeting_queries.go:39</a></div>
+<p>MeetingDeleter — то, что удалению встречи нужно от хранилища.
+
+ <pre>type MeetingDeleter interface {
+ DeleteForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a>
+}</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingList">type MeetingList <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=3732:3862#L53">meeting_queries.go:53</a></h3>
+<section class="godoc-decl" id="decl-MeetingList">
+<div class="godoc-sig">type MeetingList <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=3732:3862#L53">meeting_queries.go:53</a></div>
+<p>MeetingList — ответ списка встреч: строки и применённый предел выдачи.
+
+ <pre>type MeetingList struct {
+ Meetings []<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingListItem">MeetingListItem</a> `json:"meetings"`
+ Limit <a href="#builtin/#int">int</a> `json:"limit"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingMatches">type MeetingMatches <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=3998:4122#L59">meeting_queries.go:59</a></h3>
+<section class="godoc-decl" id="decl-MeetingMatches">
+<div class="godoc-sig">type MeetingMatches <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=3998:4122#L59">meeting_queries.go:59</a></div>
+<p>MeetingMatches — ответ поиска: найденные встречи и применённый предел выдачи.
+
+ <pre>type MeetingMatches struct {
+ Matches []<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingMatch">MeetingMatch</a> `json:"matches"`
+ Limit <a href="#builtin/#int">int</a> `json:"limit"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingQueries">type MeetingQueries <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=5314:5435#L87">meeting_queries.go:87</a></h3>
+<section class="godoc-decl" id="decl-MeetingQueries">
+<div class="godoc-sig">type MeetingQueries <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=5314:5435#L87">meeting_queries.go:87</a></div>
+<p>MeetingQueries — выборки и действия над уже сохранёнными встречами (§7 intent.md).
+
+ <pre>type MeetingQueries struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-NewMeetingQueries">
+<div class="godoc-sig">func NewMeetingQueries <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=5891:6011#L97">meeting_queries.go:97</a></div>
+<pre>func NewMeetingQueries(meetings <a href="#MeetingReader">MeetingReader</a>, deleter <a href="#MeetingDeleter">MeetingDeleter</a>, tasks <a href="#TaskRetryer">TaskRetryer</a>, llm <a href="#LLMClient">LLMClient</a>) *<a href="#MeetingQueries">MeetingQueries</a></pre>
+<p>NewMeetingQueries собирает сервис над хранилищем встреч, очередью задач и текстовой моделью.
+Чтение и удаление встреч — один и тот же слой репозиториев, но описаны двумя интерфейсами: правила
+выбора строк у них разные, и меняться они могут независимо.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Delete">
+<div class="godoc-sig">func (*MeetingQueries) Delete <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=9692:9776#L173">meeting_queries.go:173</a></div>
+<pre>func (q *<a href="#MeetingQueries">MeetingQueries</a>) Delete(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>Delete удаляет встречу вместе со всеми её связанными записями — каскад обеспечивает схема (§11).
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Find">
+<div class="godoc-sig">func (*MeetingQueries) Find <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=8710:8808#L149">meeting_queries.go:149</a></div>
+<pre>func (q *<a href="#MeetingQueries">MeetingQueries</a>) Find(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, userID, keyword <a href="#builtin/#string">string</a>) (<a href="#MeetingMatches">MeetingMatches</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Find ищет слово в материалах встреч автора токена. Границы проверяются до обращения к хранилищу:
+пустое или пробельное ключевое слово означало бы сопоставление со всем подряд.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.List">
+<div class="godoc-sig">func (*MeetingQueries) List <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=6429:6515#L103">meeting_queries.go:103</a></div>
+<pre>func (q *<a href="#MeetingQueries">MeetingQueries</a>) List(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, userID <a href="#builtin/#string">string</a>) (<a href="#MeetingList">MeetingList</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>List читает встречи автора токена от новой к старой, не больше listLimit штук. Отсутствие встреч —
+обычное состояние нового пользователя, поэтому перечисление в ответе есть всегда.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Question">
+<div class="godoc-sig">func (*MeetingQueries) Question <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=11796:11909#L206">meeting_queries.go:206</a></div>
+<pre>func (q *<a href="#MeetingQueries">MeetingQueries</a>) Question(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID, question <a href="#builtin/#string">string</a>) (<a href="#MeetingAnswer">MeetingAnswer</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Question отвечает на вопрос по сохранённым материалам встречи: сначала выжимка, при её отсутствии —
+транскрипция. Форма вопроса проверяется до обращения и к хранилищу, и к модели; обращения к модели
+ограничены временем меньшим, чем срок записи ответа сервером, чтобы отказ был сформулирован
+приложением, а не оборванным соединением (design D6).
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Retry">
+<div class="godoc-sig">func (*MeetingQueries) Retry <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=10456:10555#L184">meeting_queries.go:184</a></div>
+<pre>func (q *<a href="#MeetingQueries">MeetingQueries</a>) Retry(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#MeetingRetry">MeetingRetry</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Retry возвращает завершённую ошибкой обработку в очередь. Сам переход выполняет слой репозиториев
+условием по статусу; здесь разбирается причина отказа: ни строки задачи, ни текущего состояния нет →
+«не найдено», состояние другое → «перезапуск не требуется» с этим состоянием.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Status">
+<div class="godoc-sig">func (*MeetingQueries) Status <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=6976:7084#L117">meeting_queries.go:117</a></div>
+<pre>func (q *<a href="#MeetingQueries">MeetingQueries</a>) Status(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingStatus">MeetingStatus</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Status читает состояние обработки встречи: статус, обе даты и причину отказа, если он был.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-MeetingQueries.Transcript">
+<div class="godoc-sig">func (*MeetingQueries) Transcript <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=7713:7822#L129">meeting_queries.go:129</a></div>
+<pre>func (q *<a href="#MeetingQueries">MeetingQueries</a>) Transcript(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#MeetingTranscript">MeetingTranscript</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Transcript выдаёт сохранённую расшифровку. Пока её нет — обработка не началась, идёт или оборвалась
+раньше этого шага — отказ называет текущий статус: «материалов нет» без него бесполезен клиенту,
+который ждёт готовности.
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="MeetingReader">type MeetingReader <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=2208:2626#L31">meeting_queries.go:31</a></h3>
+<section class="godoc-decl" id="decl-MeetingReader">
+<div class="godoc-sig">type MeetingReader <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=2208:2626#L31">meeting_queries.go:31</a></div>
+<p>MeetingReader — то, что выборкам нужно от хранилища встреч. Реализация — repository.Meetings;
+фильтра по владельцу в этих методах нет только потому, что он встроен в сами запросы: отдельного
+чтения «по идентификатору вообще» пакет репозиториев не предоставляет.
+
+ <pre>type MeetingReader interface {
+ ListForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, userID <a href="#builtin/#string">string</a>, limit <a href="#builtin/#int">int</a>) ([]<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingListItem">MeetingListItem</a>, <a href="#builtin/#error">error</a>)
+ StatusForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingStatus">MeetingStatus</a>, <a href="#builtin/#error">error</a>)
+ MaterialsForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingMaterials">MeetingMaterials</a>, <a href="#builtin/#error">error</a>)
+ SearchForUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, userID, keyword <a href="#builtin/#string">string</a>, limit <a href="#builtin/#int">int</a>) ([]<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#MeetingMatch">MeetingMatch</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingRetry">type MeetingRetry <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=4797:4932#L74">meeting_queries.go:74</a></h3>
+<section class="godoc-decl" id="decl-MeetingRetry">
+<div class="godoc-sig">type MeetingRetry <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=4797:4932#L74">meeting_queries.go:74</a></div>
+<p>MeetingRetry — ответ повтора обработки: идентификаторы и статус задачи после сброса.
+
+ <pre>type MeetingRetry struct {
+ MeetingID <a href="#builtin/#string">string</a> `json:"meeting_id"`
+ TaskID <a href="#builtin/#string">string</a> `json:"task_id"`
+ Status <a href="#builtin/#string">string</a> `json:"status"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="MeetingTranscript">type MeetingTranscript <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=4447:4646#L66">meeting_queries.go:66</a></h3>
+<section class="godoc-decl" id="decl-MeetingTranscript">
+<div class="godoc-sig">type MeetingTranscript <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=4447:4646#L66">meeting_queries.go:66</a></div>
+<p>MeetingTranscript — ответ выдачи транскрипции: текст, реализация клиента, получившая его, и момент
+сохранения (§7 intent.md). Порядок полей задан раскладкой (fieldalignment), а не логикой ответа.
+
+ <pre>type MeetingTranscript struct {
+ MeetingID <a href="#builtin/#string">string</a> `json:"meeting_id"`
+ CreatedAt <a href="#time/">time</a>.<a href="#time/#Time">Time</a> `json:"created_at"`
+ Transcript <a href="#builtin/#string">string</a> `json:"transcript"`
+ Provider <a href="#builtin/#string">string</a> `json:"provider"`
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="Session">type Session <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=4297:4363#L60">auth.go:60</a></h3>
+<section class="godoc-decl" id="decl-Session">
+<div class="godoc-sig">type Session <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=4297:4363#L60">auth.go:60</a></div>
+<p>Session — результат успешного входа, регистрации или обновления: учётная запись и пара токенов.
+
+ <pre>type Session struct {
+ User <a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#User">User</a> Tokens <a href="#helper-go/internal/auth/">auth</a>.<a href="#helper-go/internal/auth/#TokenPair">TokenPair</a>
+}
+</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="SpeechClient">type SpeechClient <a class="godoc-src" href="/src/helper-go/internal/service/clients.go?s=878:1157#L1">clients.go:1</a></h3>
+<section class="godoc-decl" id="decl-SpeechClient">
+<div class="godoc-sig">type SpeechClient <a class="godoc-src" href="/src/helper-go/internal/service/clients.go?s=878:1157#L1">clients.go:1</a></div>
+<p>SpeechClient — то, что обработке задачи нужно от распознавания речи. Интерфейс объявлен у
+потребителя: смена реализации или способа обращения ничего в этом пакете не меняет.
+<p>Аргументы переданы значениями, а не общим типом запроса, чтобы пакет реализации не зависел от
+этого пакета: соответствие интерфейсу проверяется присваиванием при сборке процесса, а mock-пакет
+остаётся свободным от транзитивных зависимостей сервиса — в том числе от сетевых пакетов.
+
+ <pre>type SpeechClient interface {
+ // Transcribe распознаёт содержимое файла встречи и возвращает текст расшифровки.
+ Transcribe(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, fileName, contentType <a href="#builtin/#string">string</a>, payload []<a href="#builtin/#byte">byte</a>) (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</p>
+</section>
+<h3 class="godoc-group" id="TaskRetryer">type TaskRetryer <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=3182:3313#L45">meeting_queries.go:45</a></h3>
+<section class="godoc-decl" id="decl-TaskRetryer">
+<div class="godoc-sig">type TaskRetryer <a class="godoc-src" href="/src/helper-go/internal/service/meeting_queries.go?s=3182:3313#L45">meeting_queries.go:45</a></div>
+<p>TaskRetryer — то, что повтору обработки нужно от очереди задач. Второй возврат различает «повтор
+выполнен» и «переход не состоялся»: отсутствие перехода — штатный исход, а не отказ хранилища.
+
+ <pre>type TaskRetryer interface {
+ RetryForMeeting(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, userID <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#ProcessingTask">ProcessingTask</a>, <a href="#builtin/#bool">bool</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="Tokens">type Tokens <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=3990:4122#L54">auth.go:54</a></h3>
+<section class="godoc-decl" id="decl-Tokens">
+<div class="godoc-sig">type Tokens <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=3990:4122#L54">auth.go:54</a></div>
+<p>Tokens — то, что сервису нужно от издателя токенов.
+
+ <pre>type Tokens interface {
+ Issue(id, login <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/auth/">auth</a>.<a href="#helper-go/internal/auth/#TokenPair">TokenPair</a>, <a href="#builtin/#error">error</a>)
+ Verify(raw <a href="#builtin/#string">string</a>, want <a href="#helper-go/internal/auth/">auth</a>.<a href="#helper-go/internal/auth/#Kind">Kind</a>) (*<a href="#helper-go/internal/auth/">auth</a>.<a href="#helper-go/internal/auth/#Claims">Claims</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</section>
+<h3 class="godoc-group" id="UserStorage">type UserStorage <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=3678:3897#L47">auth.go:47</a></h3>
+<section class="godoc-decl" id="decl-UserStorage">
+<div class="godoc-sig">type UserStorage <a class="godoc-src" href="/src/helper-go/internal/service/auth.go?s=3678:3897#L47">auth.go:47</a></div>
+<p>UserStorage — то, что сервису нужно от хранилища учётных записей. Реализация — repository.Users;
+интерфейс объявлен здесь, чтобы смена хранилища не меняла этот пакет.
+
+ <pre>type UserStorage interface {
+ Create(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, login, hash <a href="#builtin/#string">string</a>) (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)
+ ByLogin(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, login <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#User">User</a>, <a href="#builtin/#error">error</a>)
+ ByID(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, id <a href="#builtin/#string">string</a>) (<a href="#helper-go/internal/models/">models</a>.<a href="#helper-go/internal/models/#User">User</a>, <a href="#builtin/#error">error</a>)
+}</pre>
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-12">
+<h2 class="pkg-title">helper-go/internal/speech</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/speech&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package speech содержит распознавание речи. Настоящих поставщиков в MVP нет: mock возвращает
+детерминированный текст, работает внутри процесса и не открывает сетевых соединений
+(decisions.md §2.1).
+
+ 
+ </p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-constants">Constants</a></dd>
+<dd><a href="#pkg-variables">Variables</a></dd>
+<dd><a href="#Mock">type Mock</a></dd>
+<dd><a href="#New">func New() *Mock</a></dd>
+<dd><a href="#Mock.Transcribe">func (*Mock) Transcribe(ctx context.Context, meetingID, fileName, contentType string, payload []byte) (string, error)</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="Mock">type Mock <a class="godoc-src" href="/src/helper-go/internal/speech/mock.go?s=1680:1698#L22">mock.go:22</a></h3>
+<section class="godoc-decl" id="decl-Mock">
+<div class="godoc-sig">type Mock <a class="godoc-src" href="/src/helper-go/internal/speech/mock.go?s=1680:1698#L22">mock.go:22</a></div>
+<p>Mock — распознавание речи внутри процесса. Состояния нет, поэтому экземпляры безопасны для
+одновременной работы нескольких воркеров.
+
+ <pre>type Mock struct{}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-New">
+<div class="godoc-sig">func New <a class="godoc-src" href="/src/helper-go/internal/speech/mock.go?s=1755:1771#L25">mock.go:25</a></div>
+<pre>func New() *<a href="#Mock">Mock</a></pre>
+<p>New создаёт mock-распознавание.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Mock.Transcribe">
+<div class="godoc-sig">func (*Mock) Transcribe <a class="godoc-src" href="/src/helper-go/internal/speech/mock.go?s=2234:2351#L31">mock.go:31</a></div>
+<pre>func (*<a href="#Mock">Mock</a>) Transcribe(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, meetingID, fileName, contentType <a href="#builtin/#string">string</a>, payload []<a href="#builtin/#byte">byte</a>) (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Transcribe возвращает текст, собранный только из аргументов: одинаковый вход даёт одинаковый
+результат, а разные встречи различаются между собой. Обращения по сети нет ни при каком входе.
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+
+
+
+
+
+
+
+</p>
+</section>
+
+</section>
+<section class="pkg" id="pkg-13">
+<h2 class="pkg-title">helper-go/internal/testdb</h2>
+<p class="godoc-import"><code>import &quot;helper-go/internal/testdb&quot;</code></p>
+<section id="overview">
+<h2>Overview ▾</h2>
+<p>Package testdb — единый механизм доступа проверок к настоящей PostgreSQL: выбор схемы
+(собственная или предоставленная переменной TEST_DATABASE_SCHEMA), подключение, применение
+миграций и уборка только собственных объектов. Продуктовые пакеты и бинарники пакет не
+импортируют: функции работают только в процессе теста и не знают testing.TB — решение
+пропускать или падать принимает пакет-вызыватель (по ошибке ErrNoDSN).
+
+ 
+ </p>
+</section>
+<nav class="godoc-index">
+<dl>
+<dd><a href="#pkg-constants">Constants</a></dd>
+<dd><a href="#pkg-variables">Variables</a></dd>
+<dd><a href="#CountRows">func CountRows(ctx context.Context, db *sql.DB, table string) (int, error)</a></dd>
+<dd><a href="#DeleteMeetingsOfUser">func DeleteMeetingsOfUser(ctx context.Context, db *sql.DB, login string) error</a></dd>
+<dd><a href="#DeleteUser">func DeleteUser(ctx context.Context, db *sql.DB, login string) error</a></dd>
+<dd><a href="#DummyPasswordHash">func DummyPasswordHash() string</a></dd>
+<dd><a href="#MigrationsDir">func MigrationsDir() (string, error)</a></dd>
+<dd><a href="#PasswordHash">func PasswordHash(password string) (string, error)</a></dd>
+<dd><a href="#TableExists">func TableExists(ctx context.Context, db *sql.DB, table string) (bool, error)</a></dd>
+<dd><a href="#WithSearchPath">func WithSearchPath(rawDSN, schema string) (string, error)</a></dd>
+<dd><a href="#Handle">type Handle</a></dd>
+<dd><a href="#Prepare">func Prepare(ctx context.Context, prefix string) (*Handle, error)</a></dd>
+<dd><a href="#Handle.DSN">func (h *Handle) DSN() string</a></dd>
+<dd><a href="#Handle.Finish">func (h *Handle) Finish(ctx context.Context) error</a></dd>
+<dd><a href="#Handle.Migrate">func (h *Handle) Migrate(ctx context.Context) error</a></dd>
+<dd><a href="#Handle.Provided">func (h *Handle) Provided() bool</a></dd>
+<dd><a href="#Handle.Schema">func (h *Handle) Schema() string</a></dd>
+<dd><a href="#StatusEvent">type StatusEvent</a></dd>
+<dd><a href="#EventsOf">func EventsOf(ctx context.Context, db *sql.DB, taskID string) ([]StatusEvent, error)</a></dd>
+</dl>
+</nav>
+<h3 class="godoc-group" id="CountRows">func CountRows <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=5169:5243#L104">queries.go:104</a></h3>
+<section class="godoc-decl" id="decl-CountRows">
+<div class="godoc-sig">func CountRows <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=5169:5243#L104">queries.go:104</a></div>
+<pre>func CountRows(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, db *<a href="#database/sql/">sql</a>.<a href="#database/sql/#DB">DB</a>, table <a href="#builtin/#string">string</a>) (<a href="#builtin/#int">int</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>CountRows возвращает число строк таблицы текущей схемы подключения.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="DeleteMeetingsOfUser">func DeleteMeetingsOfUser <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=4103:4181#L73">queries.go:73</a></h3>
+<section class="godoc-decl" id="decl-DeleteMeetingsOfUser">
+<div class="godoc-sig">func DeleteMeetingsOfUser <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=4103:4181#L73">queries.go:73</a></div>
+<pre>func DeleteMeetingsOfUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, db *<a href="#database/sql/">sql</a>.<a href="#database/sql/#DB">DB</a>, login <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>DeleteMeetingsOfUser убирает встречи автора указанной учётной записи со всеми связанными строками:
+каскад внешних ключёв снимает содержимое, задачи, историю переходов и результаты. Прогон обязан
+чистить свои встречи — в режиме предоставленной схемы их больше некому убрать.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="DeleteUser">func DeleteUser <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=3332:3400#L62">queries.go:62</a></h3>
+<section class="godoc-decl" id="decl-DeleteUser">
+<div class="godoc-sig">func DeleteUser <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=3332:3400#L62">queries.go:62</a></div>
+<pre>func DeleteUser(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, db *<a href="#database/sql/">sql</a>.<a href="#database/sql/#DB">DB</a>, login <a href="#builtin/#string">string</a>) <a href="#builtin/#error">error</a></pre>
+<p>DeleteUser убирает учётную запись тестового логина: повторный прогон не должен столкнуться
+с занятым именем, а режим предоставленной схемы не оставляет за собой учётных записей.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="DummyPasswordHash">func DummyPasswordHash <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=948:979#L10">queries.go:10</a></h3>
+<section class="godoc-decl" id="decl-DummyPasswordHash">
+<div class="godoc-sig">func DummyPasswordHash <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=948:979#L10">queries.go:10</a></div>
+<pre>func DummyPasswordHash() <a href="#builtin/#string">string</a></pre>
+<p>DummyPasswordHash возвращает фиктивное значение хеша пароля для прямых вставок в users.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="MigrationsDir">func MigrationsDir <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=15679:15715#L299">testdb.go:299</a></h3>
+<section class="godoc-decl" id="decl-MigrationsDir">
+<div class="godoc-sig">func MigrationsDir <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=15679:15715#L299">testdb.go:299</a></div>
+<pre>func MigrationsDir() (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>MigrationsDir возвращает абсолютный путь каталога изменений схемы: проверка применяет
+настоящие файлы проекта, а не заготовленные копии.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="PasswordHash">func PasswordHash <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=1246:1296#L14">queries.go:14</a></h3>
+<section class="godoc-decl" id="decl-PasswordHash">
+<div class="godoc-sig">func PasswordHash <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=1246:1296#L14">queries.go:14</a></div>
+<pre>func PasswordHash(password <a href="#builtin/#string">string</a>) (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>PasswordHash вычисляет настоящий bcrypt-хеш: проверка, читающая сравнение паролей сервисом,
+заводит учётную запись тем же алгоритмом.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="TableExists">func TableExists <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=4551:4628#L84">queries.go:84</a></h3>
+<section class="godoc-decl" id="decl-TableExists">
+<div class="godoc-sig">func TableExists <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=4551:4628#L84">queries.go:84</a></div>
+<pre>func TableExists(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, db *<a href="#database/sql/">sql</a>.<a href="#database/sql/#DB">DB</a>, table <a href="#builtin/#string">string</a>) (<a href="#builtin/#bool">bool</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>TableExists проверяет наличие таблицы в текущей схеме подключения.
+
+ 
+ 
+
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="WithSearchPath">func WithSearchPath <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=14778:14836#L279">testdb.go:279</a></h3>
+<section class="godoc-decl" id="decl-WithSearchPath">
+<div class="godoc-sig">func WithSearchPath <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=14778:14836#L279">testdb.go:279</a></div>
+<pre>func WithSearchPath(rawDSN, schema <a href="#builtin/#string">string</a>) (<a href="#builtin/#string">string</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>WithSearchPath возвращает строку подключения с указанным search_path (значение заменяется).
+Поддерживается URL-форма: только она переносит параметры query драйверу без потери прочитанного.
+
+ 
+ 
+
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="Handle">type Handle <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=7146:7254#L98">testdb.go:98</a></h3>
+<section class="godoc-decl" id="decl-Handle">
+<div class="godoc-sig">type Handle <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=7146:7254#L98">testdb.go:98</a></div>
+<p>Handle — подготовленная схема одного прогона: строка подключения на неё и правило уборки.
+Методы не рассчитаны на параллельную работу одного обработчика из разных горутин.
+
+ <pre>type Handle struct {
+ // contains filtered or unexported fields
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-Prepare">
+<div class="godoc-sig">func Prepare <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=7830:7895#L110">testdb.go:110</a></div>
+<pre>func Prepare(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, prefix <a href="#builtin/#string">string</a>) (*<a href="#Handle">Handle</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>Prepare готовит схему проверки: при заданной TEST_DATABASE_SCHEMA работает внутри названной
+схемы (не создавая и не удаляя её, с блокировкой на время проверки), иначе заводит собственную
+уникальную схему вида `&lt;prefix&gt;&lt;unix&gt;_&lt;seq&gt;` и удаляет её в Finish. Ошибки возвращаются до
+любых изменений базы: чужое имя схемы отвергается сразу.
+
+ 
+ 
+ 
+
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Handle.DSN">
+<div class="godoc-sig">func (*Handle) DSN <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=10237:10266#L172">testdb.go:172</a></div>
+<pre>func (h *<a href="#Handle">Handle</a>) DSN() <a href="#builtin/#string">string</a></pre>
+<p>DSN возвращает строку подключения к схеме прогона. В вывод она не попадает: значения содержат
+креды, для сообщений служит database.RedactDSN.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Handle.Finish">
+<div class="godoc-sig">func (*Handle) Finish <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=12298:12348#L211">testdb.go:211</a></div>
+<pre>func (h *<a href="#Handle">Handle</a>) Finish(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>) <a href="#builtin/#error">error</a></pre>
+<p>Finish убирает за прогоном. Собственная схема удаляется целиком. В предоставленной схеме
+остаются её границы: таблицы миграций очищаются от данных (журнал версий сохраняется, чтобы
+повторный прогон не переменял изменения заново), затем проверяется целость canary-маркера и
+снимается блокировка.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Handle.Migrate">
+<div class="godoc-sig">func (*Handle) Migrate <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=11073:11124#L183">testdb.go:183</a></div>
+<pre>func (h *<a href="#Handle">Handle</a>) Migrate(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>) <a href="#builtin/#error">error</a></pre>
+<p>Migrate применяет изменения схемы тем же механизмом, что сервис, — к схеме прогона. В режиме
+предоставленной схемы таблицы миграций очищаются сразу после применения: прогон всегда стартует
+с пустой очереди, а чужие объекты и журнал версий остаются нетронутыми.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Handle.Provided">
+<div class="godoc-sig">func (*Handle) Provided <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=10535:10567#L178">testdb.go:178</a></div>
+<pre>func (h *<a href="#Handle">Handle</a>) Provided() <a href="#builtin/#bool">bool</a></pre>
+<p>Provided сообщает режим: true — схема предоставлена переменной TEST_DATABASE_SCHEMA.
+
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<section class="godoc-method" id="decl-Handle.Schema">
+<div class="godoc-sig">func (*Handle) Schema <a class="godoc-src" href="/src/helper-go/internal/testdb/testdb.go?s=10350:10382#L175">testdb.go:175</a></div>
+<pre>func (h *<a href="#Handle">Handle</a>) Schema() <a href="#builtin/#string">string</a></pre>
+<p>Schema возвращает имя схемы прогона.
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ </p>
+</section>
+<h3 class="godoc-group" id="StatusEvent">type StatusEvent <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=1659:1731#L22">queries.go:22</a></h3>
+<section class="godoc-decl" id="decl-StatusEvent">
+<div class="godoc-sig">type StatusEvent <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=1659:1731#L22">queries.go:22</a></div>
+<p>StatusEvent — одна запись истории переходов задачи; пустые From и Reason означают отсутствие
+значения в схеме (первый переход, отказ без причины).
+
+ <pre>type StatusEvent struct {
+ From <a href="#builtin/#string">string</a> To <a href="#builtin/#string">string</a> Reason <a href="#builtin/#string">string</a>
+}
+</pre>
+</p>
+</section>
+<section class="godoc-method" id="decl-EventsOf">
+<div class="godoc-sig">func EventsOf <a class="godoc-src" href="/src/helper-go/internal/testdb/queries.go?s=1979:2063#L30">queries.go:30</a></div>
+<pre>func EventsOf(ctx <a href="#context/">context</a>.<a href="#context/#Context">Context</a>, db *<a href="#database/sql/">sql</a>.<a href="#database/sql/#DB">DB</a>, taskID <a href="#builtin/#string">string</a>) ([]<a href="#StatusEvent">StatusEvent</a>, <a href="#builtin/#error">error</a>)</pre>
+<p>EventsOf читает историю переходов задачи в порядке вставки. Пустая история — не ошибка:
+отсутствие записей проверяет вызывающий тест.
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+
+
+
+
+
+
+
+</p>
+</section>
+
+</section>
+</main>
+</div>
+</body>
+</html>
